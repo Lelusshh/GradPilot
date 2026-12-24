@@ -46,6 +46,18 @@ export const api = {
     return fetchJson("/api/demo/reset", { method: "POST" });
   },
 
+  async updateProfile(payload: {
+    name: string;
+    high_school: string;
+    gpa: number;
+    intended_major: string;
+  }): Promise<DemoProfileResponse["profile"]> {
+    return fetchJson("/api/demo/profile", {
+      method: "PUT",
+      body: JSON.stringify(payload),
+    });
+  },
+
   async createOffer(offer: UniversityOfferBase): Promise<UniversityOffer> {
     return fetchJson("/api/offers", {
       method: "POST",

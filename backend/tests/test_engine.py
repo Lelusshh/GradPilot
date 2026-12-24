@@ -114,3 +114,19 @@ def test_api_end_to_end():
         deleted = client.delete(f"/api/offers/{created_id}")
         assert deleted.status_code == 204
 
+        # Update student profile and verify persistence
+        updated_profile = client.put(
+            "/api/demo/profile",
+            json={
+                "name": "Alex Petrov",
+                "high_school": "STEM Lyceum",
+                "gpa": 3.95,
+                "intended_major": "Data Science & AI",
+            },
+        )
+        assert updated_profile.status_code == 200
+        assert updated_profile.json()["name"] == "Alex Petrov"
+        # Reset back to clean demo state
+        reset = client.post("/api/demo/reset")
+        assert reset.status_code == 200
+

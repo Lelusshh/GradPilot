@@ -2,7 +2,7 @@
 
 import React, { useState } from "react";
 import { motion } from "framer-motion";
-import { AlertTriangle, Globe2, Landmark, Trash2 } from "lucide-react";
+import { AlertTriangle, Globe2, Landmark, Pencil, Plus, Trash2 } from "lucide-react";
 import { AnimatedNumber } from "@/components/ui/AnimatedNumber";
 import { SpotlightCard } from "@/components/ui/SpotlightCard";
 import { FlightControls } from "./FlightControls";
@@ -32,6 +32,8 @@ interface SimulatorViewProps {
   resultsByOffer: Record<string, SimulationResult>;
   majors: string[];
   onJumpToTab: (tab: "compare" | "stress-test" | "gap-closer" | "xray") => void;
+  onOpenAddOffer: () => void;
+  onOpenEditProfile: () => void;
 }
 
 export function SimulatorView({
@@ -45,6 +47,8 @@ export function SimulatorView({
   resultsByOffer,
   majors,
   onJumpToTab,
+  onOpenAddOffer,
+  onOpenEditProfile,
 }: SimulatorViewProps) {
   const [selectedYear, setSelectedYear] = useState<number>(4);
 
@@ -75,6 +79,14 @@ export function SimulatorView({
           <span>{profile.high_school}</span>
           <span>·</span>
           <span className="tabular-nums-mono">{profile.gpa.toFixed(2)} GPA</span>
+          <button
+            type="button"
+            onClick={onOpenEditProfile}
+            className="inline-flex items-center gap-1 rounded-md border border-[var(--border-subtle)] bg-[var(--bg-surface)] px-2 py-0.5 text-[11px] font-medium text-[var(--ink-secondary)] transition-colors hover:border-[var(--crimson-border)] hover:text-[var(--crimson-text)]"
+          >
+            <Pencil className="h-3 w-3" />
+            Edit
+          </button>
           {disguisedLetterLoans > 10000 && (
             <button
               type="button"
@@ -144,7 +156,7 @@ export function SimulatorView({
                       {r.resilience_score}
                     </span>
                   )}
-                  {offer.source !== "demo" && offers.length > 1 && (
+                  {offers.length > 1 && (
                     <button
                       type="button"
                       title="Remove offer"
@@ -189,6 +201,23 @@ export function SimulatorView({
             </motion.div>
           );
         })}
+
+        {/* Add Custom Offer Card */}
+        <motion.button
+          type="button"
+          layout
+          transition={SPRING_CONFIG}
+          onClick={onOpenAddOffer}
+          className="flex min-h-[146px] flex-col items-center justify-center gap-2 rounded-2xl border border-dashed border-[var(--border-strong)] bg-[var(--bg-surface)]/45 p-4 text-center transition-colors hover:border-[var(--crimson-border)] hover:bg-[var(--bg-surface)]"
+        >
+          <div className="flex h-8 w-8 items-center justify-center rounded-xl border border-[var(--border-subtle)] bg-[var(--bg-inset)] text-[var(--crimson-text)]">
+            <Plus className="h-4 w-4" />
+          </div>
+          <div>
+            <div className="text-xs font-semibold text-[var(--ink-primary)]">Add Custom Offer</div>
+            <div className="mt-0.5 text-[11px] text-[var(--ink-subtle)]">Enter your own university</div>
+          </div>
+        </motion.button>
       </div>
 
       {/* 4 Minimal KPI Cards */}

@@ -6,6 +6,8 @@ import { CompareView } from "@/components/compare/CompareView";
 import { GapCloserView } from "@/components/gapcloser/GapCloserView";
 import { EmptyHero } from "@/components/layout/EmptyHero";
 import { TopNav } from "@/components/layout/TopNav";
+import { AddOfferModal } from "@/components/simulator/AddOfferModal";
+import { ProfileEditorModal } from "@/components/simulator/ProfileEditorModal";
 import { SimulatorView } from "@/components/simulator/SimulatorView";
 import { StressTestView } from "@/components/stresstest/StressTestView";
 import { DashboardSkeleton } from "@/components/ui/SkeletonLoader";
@@ -38,6 +40,8 @@ export default function GradPilotWorkspacePage() {
   const [params, setParams] = useState<SimulationParams>(FALLBACK_DEMO_DATA.default_params);
   const [majors, setMajors] = useState<string[]>(FALLBACK_DEMO_DATA.majors);
   const [toast, setToast] = useState<string | null>(null);
+  const [addOfferOpen, setAddOfferOpen] = useState(false);
+  const [editProfileOpen, setEditProfileOpen] = useState(false);
 
   const showToast = useCallback((message: string) => {
     setToast(message);
@@ -161,6 +165,23 @@ export default function GradPilotWorkspacePage() {
     );
   };
 
+  const handleUpdateProfile = async (updated: {
+    name: string;
+    high_school: string;
+    gpa: number;
+    intended_major: string;
+  }) => {
+    try {
+      const saved = await api.updateProfile(updated);
+      setProfile(saved);
+      setBackendOnline(true);
+    } catch {
+      setProfile((prev) => ({ ...prev, ...updated }));
+    }
+    setParams((prev) => ({ ...prev, major: updated.intended_major }));
+    showToast(`Profile updated for ${updated.name}.`);
+  };
+
   return (
     <div className="min-h-screen bg-editorial-canvas text-[var(--ink-primary)]">
       <TopNav
@@ -201,6 +222,7 @@ export default function GradPilotWorkspacePage() {
               <EmptyHero
                 onLaunchDemo={() => void handleLaunchOrResetDemo()}
                 onJumpToXRay={() => handleSelectTab("xray")}
+                onOpenAddOffer={() => setAddOfferOpen(true)}
                 isLoading={isLoadingDemo}
               />
             </motion.div>
@@ -228,6 +250,8 @@ export default function GradPilotWorkspacePage() {
                   resultsByOffer={resultsByOffer}
                   majors={majors}
                   onJumpToTab={(t) => setActiveTab(t)}
+                  onOpenAddOffer={() => setAddOfferOpen(true)}
+                  onOpenEditProfile={() => setEditProfileOpen(true)}
                 />
               )}
 
@@ -266,6 +290,20 @@ export default function GradPilotWorkspacePage() {
           )}
         </AnimatePresence>
       </main>
+
+      <AddOfferModal
+        open={addOfferOpen}
+        onClose={() => setAddOfferOpen(false)}
+        onSubmit={handleAddOfferToSimulator}
+      />
+
+      <ProfileEditorModal
+        open={editProfileOpen}
+        profile={profile}
+        majors={majors}
+        onClose={() => setEditProfileOpen(false)}
+        onSave={handleUpdateProfile}
+      />
 
       <footer className="mt-14 border-t border-[var(--border-subtle)] py-5">
         <div className="mx-auto flex max-w-[1360px] flex-col items-center justify-between gap-2 px-4 text-[11px] text-[var(--ink-secondary)] sm:flex-row sm:px-6">

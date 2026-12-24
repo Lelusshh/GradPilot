@@ -2,17 +2,23 @@
 
 import React from "react";
 import { motion } from "framer-motion";
-import { ArrowRight, Globe2, Landmark, ScanSearch, TrendingUp } from "lucide-react";
+import { ArrowRight, Globe2, Landmark, Plus, ScanSearch, TrendingUp } from "lucide-react";
 import { SpotlightCard } from "@/components/ui/SpotlightCard";
 import { SPRING_CONFIG } from "@/lib/utils";
 
 interface EmptyHeroProps {
   onLaunchDemo: () => void;
   onJumpToXRay: () => void;
+  onOpenAddOffer: () => void;
   isLoading?: boolean;
 }
 
-export function EmptyHero({ onLaunchDemo, onJumpToXRay, isLoading = false }: EmptyHeroProps) {
+export function EmptyHero({
+  onLaunchDemo,
+  onJumpToXRay,
+  onOpenAddOffer,
+  isLoading = false,
+}: EmptyHeroProps) {
   const demoPreviews = [
     {
       badge: "Offer A · Private US",
@@ -83,6 +89,18 @@ export function EmptyHero({ onLaunchDemo, onJumpToXRay, isLoading = false }: Emp
           >
             <span>{isLoading ? "Loading Profile..." : "Launch Demo Profile"}</span>
             <ArrowRight className="h-4 w-4 transition-transform group-hover:translate-x-0.5" />
+          </motion.button>
+
+          <motion.button
+            type="button"
+            whileHover={{ scale: 1.015 }}
+            whileTap={{ scale: 0.985 }}
+            transition={SPRING_CONFIG}
+            onClick={onOpenAddOffer}
+            className="inline-flex w-full items-center justify-center gap-2 rounded-xl border border-[var(--border-subtle)] bg-[var(--bg-surface)] px-5 py-3 text-sm font-medium text-[var(--ink-primary)] transition-colors hover:border-[var(--crimson-border)] sm:w-auto"
+          >
+            <Plus className="h-4 w-4 text-[var(--crimson-text)]" />
+            <span>Add Your University</span>
           </motion.button>
 
           <motion.button
