@@ -4,13 +4,12 @@ import React from "react";
 import { AnimatePresence, motion } from "framer-motion";
 import {
   Activity,
+  BookOpen,
   GitCompareArrows,
   Moon,
-  RotateCcw,
   ScanSearch,
   ShieldAlert,
   Sliders,
-  Sparkles,
   Sun,
 } from "lucide-react";
 import { useTheme } from "@/components/theme/ThemeProvider";
@@ -21,26 +20,24 @@ interface TopNavProps {
   activeTab: WorkspaceTab;
   onSelectTab: (tab: WorkspaceTab) => void;
   demoLaunched: boolean;
-  onLaunchDemo: () => void;
+  onOpenExamples: () => void;
   offerCount: number;
   backendOnline: boolean;
-  isLoadingDemo?: boolean;
 }
 
 export function TopNav({
   activeTab,
   onSelectTab,
   demoLaunched,
-  onLaunchDemo,
+  onOpenExamples,
   offerCount,
   backendOnline,
-  isLoadingDemo = false,
 }: TopNavProps) {
   const { isDark, toggleTheme } = useTheme();
 
   const tabs: { id: WorkspaceTab; label: string; icon: React.ComponentType<{ className?: string }> }[] = [
     { id: "simulator", label: "Simulator", icon: Activity },
-    { id: "compare", label: `Compare (${Math.max(3, offerCount)})`, icon: GitCompareArrows },
+    { id: "compare", label: `Compare (${Math.max(1, offerCount)})`, icon: GitCompareArrows },
     { id: "xray", label: "X-Ray", icon: ScanSearch },
     { id: "stress-test", label: "Stress-Test", icon: ShieldAlert },
     { id: "gap-closer", label: "Gap-Closer", icon: Sliders },
@@ -81,7 +78,7 @@ export function TopNav({
           </span>
         </button>
 
-        {/* Framer Motion layoutId Segmented Navigation */}
+        {/* Segmented Navigation */}
         <nav
           aria-label="Workspace navigation"
           className="order-3 flex w-full items-center gap-0.5 overflow-x-auto rounded-xl border border-[var(--border-subtle)] bg-[var(--bg-track)] p-1 lg:order-2 lg:w-auto"
@@ -131,7 +128,7 @@ export function TopNav({
           })}
         </nav>
 
-        {/* Right Controls: Live Indicator + Theme Toggle + Demo CTA */}
+        {/* Right Controls: Live Indicator + Theme Toggle + Examples / Demo */}
         <div className="order-2 flex items-center gap-2.5 lg:order-3">
           <div
             title={backendOnline ? "FastAPI Backend Connected" : "Local 60fps Engine Active"}
@@ -146,7 +143,6 @@ export function TopNav({
             <span>{backendOnline ? "API Live" : "Local"}</span>
           </div>
 
-          {/* Animated Light / Dark Switch */}
           <motion.button
             type="button"
             whileTap={{ scale: 0.94 }}
@@ -186,26 +182,11 @@ export function TopNav({
             whileHover={{ scale: 1.015 }}
             whileTap={{ scale: 0.985 }}
             transition={SPRING_CONFIG}
-            disabled={isLoadingDemo}
-            onClick={onLaunchDemo}
-            className={cn(
-              "inline-flex items-center gap-1.5 rounded-xl px-3.5 py-2 text-xs font-medium transition-colors",
-              demoLaunched
-                ? "border border-[var(--border-subtle)] bg-[var(--bg-surface)] text-[var(--ink-primary)] hover:border-[var(--crimson-border)] hover:text-[var(--crimson-text)]"
-                : "border border-[var(--crimson-border)] bg-[var(--crimson-fill)] text-[var(--on-crimson)] hover:bg-[var(--crimson-hover)]"
-            )}
+            onClick={onOpenExamples}
+            className="inline-flex items-center gap-1.5 rounded-xl border border-[var(--crimson-border)] bg-[var(--crimson-fill)] px-3.5 py-2 text-xs font-medium text-[var(--on-crimson)] transition-colors hover:bg-[var(--crimson-hover)]"
           >
-            {demoLaunched ? (
-              <>
-                <RotateCcw className="h-3.5 w-3.5" />
-                <span>Reset Demo</span>
-              </>
-            ) : (
-              <>
-                <Sparkles className="h-3.5 w-3.5" />
-                <span>{isLoadingDemo ? "Loading..." : "Launch Demo Profile"}</span>
-              </>
-            )}
+            <BookOpen className="h-3.5 w-3.5" />
+            <span>{demoLaunched ? "Examples" : "Demo"}</span>
           </motion.button>
         </div>
       </div>

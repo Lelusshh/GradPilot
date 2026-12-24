@@ -5,6 +5,7 @@ import { AnimatePresence, motion } from "framer-motion";
 import { CompareView } from "@/components/compare/CompareView";
 import { GapCloserView } from "@/components/gapcloser/GapCloserView";
 import { EmptyHero } from "@/components/layout/EmptyHero";
+import { ExamplesModal } from "@/components/layout/ExamplesModal";
 import { TopNav } from "@/components/layout/TopNav";
 import { AddOfferModal } from "@/components/simulator/AddOfferModal";
 import { ProfileEditorModal } from "@/components/simulator/ProfileEditorModal";
@@ -25,7 +26,7 @@ import type {
 import { SPRING_CONFIG } from "@/lib/utils";
 
 export default function GradPilotWorkspacePage() {
-  const [demoLaunched, setDemoLaunched] = useState(false);
+  const [workspaceActive, setWorkspaceActive] = useState(false);
   const [isLoadingDemo, setIsLoadingDemo] = useState(false);
   const [activeTab, setActiveTab] = useState<WorkspaceTab>("simulator");
 
@@ -40,8 +41,10 @@ export default function GradPilotWorkspacePage() {
   const [params, setParams] = useState<SimulationParams>(FALLBACK_DEMO_DATA.default_params);
   const [majors, setMajors] = useState<string[]>(FALLBACK_DEMO_DATA.majors);
   const [toast, setToast] = useState<string | null>(null);
+
   const [addOfferOpen, setAddOfferOpen] = useState(false);
   const [editProfileOpen, setEditProfileOpen] = useState(false);
+  const [examplesOpen, setExamplesOpen] = useState(false);
 
   const showToast = useCallback((message: string) => {
     setToast(message);
@@ -62,10 +65,10 @@ export default function GradPilotWorkspacePage() {
       .catch(() => setBackendOnline(false));
   }, []);
 
-  const handleLaunchOrResetDemo = useCallback(async () => {
+  const handleLoadAllDemo = useCallback(async () => {
     setIsLoadingDemo(true);
     try {
-      const data = demoLaunched ? await api.resetDemoProfile() : await api.getDemoProfile();
+      const data = await api.resetDemoProfile();
       setBackendOnline(true);
       setProfile(data.profile);
       setOffers(data.offers);
@@ -73,12 +76,9 @@ export default function GradPilotWorkspacePage() {
       setParams(data.default_params);
       setMajors(data.majors);
       setGeminiMode(data.gemini_mode);
-      setDemoLaunched(true);
-      showToast(
-        demoLaunched
-          ? "Demo profile reset to 3 offers."
-          : "Loaded Maya Chen's 3 contrasting offers."
-      );
+      setWorkspaceActive(true);
+      setActiveTab("simulator");
+      showToast("Loaded all 3 demo offers (Maya Chen).");
     } catch {
       setBackendOnline(false);
       setProfile(FALLBACK_DEMO_DATA.profile);
@@ -86,16 +86,41 @@ export default function GradPilotWorkspacePage() {
       setActiveOfferId(FALLBACK_DEMO_DATA.offers[0].id);
       setParams(FALLBACK_DEMO_DATA.default_params);
       setMajors(FALLBACK_DEMO_DATA.majors);
-      setDemoLaunched(true);
+      setWorkspaceActive(true);
+      setActiveTab("simulator");
       showToast("Loaded 3 demo offers in local engine mode.");
     } finally {
       setIsLoadingDemo(false);
     }
-  }, [demoLaunched, showToast]);
+  }, [showToast]);
+
+  const handleAddSingleExample = async (exampleOffer: UniversityOffer) => {
+    if (!workspaceActive) {
+      setOffers([exampleOffer]);
+      setActiveOfferId(exampleOffer.id);
+      setWorkspaceActive(true);
+      setActiveTab("simulator");
+      showToast(`Loaded example: ${exampleOffer.short_name}.`);
+      return;
+    }
+
+    const exists = offers.some((o) => o.id === exampleOffer.id);
+    if (exists) {
+      setActiveOfferId(exampleOffer.id);
+      setActiveTab("simulator");
+      showToast(`Switched to ${exampleOffer.short_name}.`);
+      return;
+    }
+
+    setOffers((prev) => [...prev, exampleOffer]);
+    setActiveOfferId(exampleOffer.id);
+    setActiveTab("simulator");
+    showToast(`Added example: ${exampleOffer.short_name}.`);
+  };
 
   const handleSelectTab = (tab: WorkspaceTab) => {
-    if (!demoLaunched) {
-      setDemoLaunched(true);
+    if (!workspaceActive) {
+      setWorkspaceActive(true);
       void api
         .getDemoProfile()
         .then((data) => {
@@ -128,13 +153,18 @@ export default function GradPilotWorkspacePage() {
     } catch {
       created = {
         ...offerPayload,
-        id: `offer-xray-${Date.now().toString(36)}`,
+        id: `offer-custom-${Date.now().toString(36)}`,
       };
     }
 
-    setOffers((prev) => [...prev, created]);
+    if (!workspaceActive) {
+      // Starting fresh with the user's own university offer
+      setOffers([created]);
+    } else {
+      setOffers((prev) => [...prev, created]);
+    }
     setActiveOfferId(created.id);
-    setDemoLaunched(true);
+    setWorkspaceActive(true);
     setActiveTab("simulator");
     showToast(`Added ${created.short_name} to simulator.`);
   };
@@ -187,11 +217,10 @@ export default function GradPilotWorkspacePage() {
       <TopNav
         activeTab={activeTab}
         onSelectTab={handleSelectTab}
-        demoLaunched={demoLaunched}
-        onLaunchDemo={() => void handleLaunchOrResetDemo()}
+        demoLaunched={workspaceActive}
+        onOpenExamples={() => setExamplesOpen(true)}
         offerCount={offers.length}
         backendOnline={backendOnline}
-        isLoadingDemo={isLoadingDemo}
       />
 
       {/* Minimal Toast */}
@@ -211,7 +240,7 @@ export default function GradPilotWorkspacePage() {
 
       <main className="mx-auto max-w-[1360px] px-4 py-7 sm:px-6">
         <AnimatePresence mode="wait">
-          {!demoLaunched ? (
+          {!workspaceActive ? (
             <motion.div
               key="hero"
               initial={{ opacity: 0 }}
@@ -220,7 +249,7 @@ export default function GradPilotWorkspacePage() {
               transition={SPRING_CONFIG}
             >
               <EmptyHero
-                onLaunchDemo={() => void handleLaunchOrResetDemo()}
+                onOpenExamples={() => setExamplesOpen(true)}
                 onJumpToXRay={() => handleSelectTab("xray")}
                 onOpenAddOffer={() => setAddOfferOpen(true)}
                 isLoading={isLoadingDemo}
@@ -252,6 +281,7 @@ export default function GradPilotWorkspacePage() {
                   onJumpToTab={(t) => setActiveTab(t)}
                   onOpenAddOffer={() => setAddOfferOpen(true)}
                   onOpenEditProfile={() => setEditProfileOpen(true)}
+                  onOpenExamples={() => setExamplesOpen(true)}
                 />
               )}
 
@@ -290,6 +320,14 @@ export default function GradPilotWorkspacePage() {
           )}
         </AnimatePresence>
       </main>
+
+      <ExamplesModal
+        open={examplesOpen}
+        onClose={() => setExamplesOpen(false)}
+        onLoadAllDemo={handleLoadAllDemo}
+        onAddSingleExample={handleAddSingleExample}
+        isLoading={isLoadingDemo}
+      />
 
       <AddOfferModal
         open={addOfferOpen}
