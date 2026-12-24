@@ -46,6 +46,17 @@ app.include_router(xray.router)
 app.include_router(optimize.router)
 
 
+@app.get("/", tags=["Health"])
+def root() -> dict:
+    return {
+        "service": "GradPilot Financial Flight Simulator API",
+        "status": "ok",
+        "docs": "/docs",
+        "health": "/api/health",
+        "frontend_url": "http://localhost:3000",
+    }
+
+
 @app.get("/api/health", tags=["Health"])
 def health_check() -> dict:
     return {

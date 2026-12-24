@@ -43,10 +43,9 @@ export default function GradPilotWorkspacePage() {
     setToast(message);
     setTimeout(() => {
       setToast((curr) => (curr === message ? null : curr));
-    }, 3600);
+    }, 3400);
   }, []);
 
-  // Check backend health silently on mount
   useEffect(() => {
     api
       .health()
@@ -59,7 +58,6 @@ export default function GradPilotWorkspacePage() {
       .catch(() => setBackendOnline(false));
   }, []);
 
-  // Launch or reset the 3-offer demo profile in 1 click
   const handleLaunchOrResetDemo = useCallback(async () => {
     setIsLoadingDemo(true);
     try {
@@ -74,11 +72,10 @@ export default function GradPilotWorkspacePage() {
       setDemoLaunched(true);
       showToast(
         demoLaunched
-          ? "Demo profile reset to 3 contrasting university offers."
-          : "Loaded Maya Chen's 3 contrasting offers — flight telemetry active!"
+          ? "Demo profile reset to 3 offers."
+          : "Loaded Maya Chen's 3 contrasting offers."
       );
     } catch {
-      // Offline fallback — everything still comes alive instantly!
       setBackendOnline(false);
       setProfile(FALLBACK_DEMO_DATA.profile);
       setOffers(FALLBACK_DEMO_DATA.offers);
@@ -86,7 +83,7 @@ export default function GradPilotWorkspacePage() {
       setParams(FALLBACK_DEMO_DATA.default_params);
       setMajors(FALLBACK_DEMO_DATA.majors);
       setDemoLaunched(true);
-      showToast("Loaded 3 contrasting demo offers in instant local engine mode.");
+      showToast("Loaded 3 demo offers in local engine mode.");
     } finally {
       setIsLoadingDemo(false);
     }
@@ -94,7 +91,6 @@ export default function GradPilotWorkspacePage() {
 
   const handleSelectTab = (tab: WorkspaceTab) => {
     if (!demoLaunched) {
-      // Auto-load demo state seamlessly if user clicks a top nav tab directly
       setDemoLaunched(true);
       void api
         .getDemoProfile()
@@ -107,14 +103,11 @@ export default function GradPilotWorkspacePage() {
           setMajors(data.majors);
           setGeminiMode(data.gemini_mode);
         })
-        .catch(() => {
-          setBackendOnline(false);
-        });
+        .catch(() => setBackendOnline(false));
     }
     setActiveTab(tab);
   };
 
-  // Instant 60fps simulation across all offers whenever any slider moves
   const resultsByOffer = useMemo<Record<string, SimulationResult>>(() => {
     const map: Record<string, SimulationResult> = {};
     for (const offer of offers) {
@@ -123,7 +116,6 @@ export default function GradPilotWorkspacePage() {
     return map;
   }, [offers, params]);
 
-  // Add decoded Award Letter X-Ray offer into SQLite + live Simulator deck
   const handleAddOfferToSimulator = async (offerPayload: UniversityOfferBase) => {
     let created: UniversityOffer;
     try {
@@ -140,15 +132,13 @@ export default function GradPilotWorkspacePage() {
     setActiveOfferId(created.id);
     setDemoLaunched(true);
     setActiveTab("simulator");
-    showToast(`Added ${created.short_name} from Award Letter X-Ray to your Flight Simulator.`);
+    showToast(`Added ${created.short_name} to simulator.`);
   };
 
   const handleDeleteOffer = async (offerId: string) => {
     try {
       await api.deleteOffer(offerId);
-    } catch {
-      // Remove locally even if offline
-    }
+    } catch {}
     setOffers((prev) => {
       const next = prev.filter((o) => o.id !== offerId);
       if (activeOfferId === offerId && next.length > 0) {
@@ -156,7 +146,7 @@ export default function GradPilotWorkspacePage() {
       }
       return next;
     });
-    showToast("Removed offer from portfolio.");
+    showToast("Removed offer.");
   };
 
   const handleApplyGapPlan = (totalFourYearSavings: number, offerId: string) => {
@@ -167,12 +157,12 @@ export default function GradPilotWorkspacePage() {
     }));
     setActiveTab("simulator");
     showToast(
-      `Applied $${Math.round(totalFourYearSavings).toLocaleString()} Gap-Closer strategy to your 10-year trajectory!`
+      `Applied $${Math.round(totalFourYearSavings).toLocaleString()} savings to trajectory.`
     );
   };
 
   return (
-    <div className="min-h-screen bg-[#09090B] bg-fintech-grid text-[#FAFAFA]">
+    <div className="min-h-screen bg-editorial-canvas text-[#1E2428]">
       <TopNav
         activeTab={activeTab}
         onSelectTab={handleSelectTab}
@@ -183,32 +173,29 @@ export default function GradPilotWorkspacePage() {
         isLoadingDemo={isLoadingDemo}
       />
 
-      {/* Floating Toast Notification */}
+      {/* Minimal Toast */}
       <AnimatePresence>
         {toast && (
           <motion.div
-            initial={{ opacity: 0, y: -12, scale: 0.96 }}
-            animate={{ opacity: 1, y: 0, scale: 1 }}
-            exit={{ opacity: 0, y: -12, scale: 0.96 }}
+            initial={{ opacity: 0, y: 10 }}
+            animate={{ opacity: 1, y: 0 }}
+            exit={{ opacity: 0, y: 10 }}
             transition={SPRING_CONFIG}
-            className="fixed bottom-5 right-5 z-50 max-w-md rounded-xl border border-[#10B981]/40 bg-[#111113]/95 px-4 py-3 text-xs font-medium text-[#FAFAFA] shadow-2xl backdrop-blur-xl"
+            className="fixed bottom-5 right-5 z-50 max-w-sm rounded-xl border border-[#511730]/20 bg-[#511730] px-4 py-2.5 text-xs font-medium text-[#F5F4F1] shadow-lg"
           >
-            <div className="flex items-center gap-2">
-              <span className="h-2 w-2 rounded-full bg-[#10B981] shadow-[0_0_8px_#10B981]" />
-              <span>{toast}</span>
-            </div>
+            {toast}
           </motion.div>
         )}
       </AnimatePresence>
 
-      <main className="mx-auto max-w-[1440px] px-4 py-6 sm:px-6">
+      <main className="mx-auto max-w-[1360px] px-4 py-7 sm:px-6">
         <AnimatePresence mode="wait">
           {!demoLaunched ? (
             <motion.div
               key="hero"
               initial={{ opacity: 0 }}
               animate={{ opacity: 1 }}
-              exit={{ opacity: 0, y: -8 }}
+              exit={{ opacity: 0, y: -6 }}
               transition={SPRING_CONFIG}
             >
               <EmptyHero
@@ -224,7 +211,7 @@ export default function GradPilotWorkspacePage() {
           ) : (
             <motion.div
               key={activeTab}
-              initial={{ opacity: 0, y: 8 }}
+              initial={{ opacity: 0, y: 6 }}
               animate={{ opacity: 1, y: 0 }}
               exit={{ opacity: 0, y: -6 }}
               transition={SPRING_CONFIG}
@@ -280,14 +267,12 @@ export default function GradPilotWorkspacePage() {
         </AnimatePresence>
       </main>
 
-      <footer className="mt-12 border-t border-white/[0.06] py-6">
-        <div className="mx-auto flex max-w-[1440px] flex-col items-center justify-between gap-2 px-4 text-[11px] text-[#71717A] sm:flex-row sm:px-6">
-          <div>
-            <span className="font-semibold text-[#A1A1AA]">GradPilot</span> — Built for Cosmo Hacks 2026 (GradBuddy Track &amp; Middle/High School Division)
-          </div>
-          <div className="tabular-nums-mono">
-            Next.js + Framer Motion + NumberFlow + FastAPI + Gemini Vision + 0/1 Knapsack DP
-          </div>
+      <footer className="mt-14 border-t border-[#4F646F]/15 py-5">
+        <div className="mx-auto flex max-w-[1360px] flex-col items-center justify-between gap-2 px-4 text-[11px] text-[#4F646F] sm:flex-row sm:px-6">
+          <span>GradPilot · Cosmo Hacks 2026</span>
+          <span className="tabular-nums-mono text-[#73828A]">
+            Dust Grey · Crimson Violet · Blue Slate
+          </span>
         </div>
       </footer>
     </div>

@@ -14,7 +14,7 @@ interface SliderControlProps {
   kind?: "currency" | "percent" | "integer" | "decimal";
   suffix?: string;
   sublabel?: string;
-  tone?: "emerald" | "amber";
+  tone?: "slate" | "crimson" | "emerald" | "amber";
 }
 
 export function SliderControl({
@@ -27,24 +27,23 @@ export function SliderControl({
   kind = "currency",
   suffix,
   sublabel,
-  tone = "emerald",
+  tone = "slate",
 }: SliderControlProps) {
   const pct = Math.max(0, Math.min(100, ((value - min) / (max - min)) * 100));
-  const fillHex = tone === "amber" ? "#F59E0B" : "#10B981";
+  const isCrimson = tone === "crimson" || tone === "amber";
+  const fillHex = isCrimson ? "#511730" : "#4F646F";
 
   return (
     <div className="space-y-2">
-      <div className="flex items-center justify-between gap-2">
+      <div className="flex items-baseline justify-between gap-2">
         <div className="min-w-0">
-          <div className="text-xs font-medium text-[#FAFAFA]">{label}</div>
-          {sublabel && <div className="text-[11px] text-[#A1A1AA] truncate">{sublabel}</div>}
+          <div className="text-xs font-medium text-[#1E2428]">{label}</div>
+          {sublabel && <div className="truncate text-[11px] text-[#4F646F]">{sublabel}</div>}
         </div>
         <div
           className={cn(
-            "shrink-0 rounded-md border px-2 py-0.5 text-xs font-semibold",
-            tone === "amber"
-              ? "border-[#F59E0B]/25 bg-[#F59E0B]/10 text-[#F59E0B]"
-              : "border-white/[0.08] bg-[#18181B] text-[#FAFAFA]"
+            "shrink-0 text-xs font-semibold",
+            isCrimson ? "text-[#511730]" : "text-[#1E2428]"
           )}
         >
           <AnimatedNumber value={value} kind={kind} suffix={suffix} />
@@ -61,15 +60,15 @@ export function SliderControl({
           onChange={(e) => onChange(parseFloat(e.target.value))}
           className={cn(
             "fintech-slider",
-            tone === "amber" && "fintech-slider-amber"
+            isCrimson && "fintech-slider-crimson"
           )}
           style={{
-            background: `linear-gradient(to right, ${fillHex} 0%, ${fillHex} ${pct}%, #27272A ${pct}%, #27272A 100%)`,
+            background: `linear-gradient(to right, ${fillHex} 0%, ${fillHex} ${pct}%, #D3D0CB ${pct}%, #D3D0CB 100%)`,
           }}
         />
       </div>
 
-      <div className="flex justify-between text-[10px] tabular-nums-mono text-[#71717A]">
+      <div className="flex justify-between text-[10px] tabular-nums-mono text-[#73828A]">
         <span>
           {kind === "currency" ? `$${min.toLocaleString()}` : `${min}${suffix ?? ""}`}
         </span>

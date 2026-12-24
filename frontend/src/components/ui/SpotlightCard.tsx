@@ -4,7 +4,7 @@ import React, { useRef, useState } from "react";
 import { motion } from "framer-motion";
 import { cn, SPRING_CONFIG } from "@/lib/utils";
 
-type SpotlightTone = "neutral" | "emerald" | "amber" | "rose";
+type SpotlightTone = "neutral" | "slate" | "crimson" | "stone" | "emerald" | "amber" | "rose";
 
 interface SpotlightCardProps {
   children: React.ReactNode;
@@ -16,10 +16,13 @@ interface SpotlightCardProps {
 }
 
 const TONE_GLOW: Record<SpotlightTone, string> = {
-  neutral: "rgba(255, 255, 255, 0.065)",
-  emerald: "rgba(16, 185, 129, 0.13)",
-  amber: "rgba(245, 158, 11, 0.13)",
-  rose: "rgba(244, 63, 94, 0.13)",
+  neutral: "rgba(79, 100, 111, 0.055)",
+  slate: "rgba(79, 100, 111, 0.09)",
+  emerald: "rgba(79, 100, 111, 0.09)",
+  stone: "rgba(135, 124, 112, 0.09)",
+  amber: "rgba(135, 124, 112, 0.09)",
+  crimson: "rgba(81, 23, 48, 0.075)",
+  rose: "rgba(81, 23, 48, 0.075)",
 };
 
 export function SpotlightCard({
@@ -46,7 +49,7 @@ export function SpotlightCard({
   return (
     <motion.div
       ref={ref}
-      initial={{ opacity: 0, y: 10 }}
+      initial={{ opacity: 0, y: 8 }}
       animate={{ opacity: 1, y: 0 }}
       transition={{ ...SPRING_CONFIG, delay }}
       onMouseMove={handleMouseMove}
@@ -54,19 +57,19 @@ export function SpotlightCard({
       onMouseLeave={() => setHovered(false)}
       onClick={onClick}
       className={cn(
-        "relative overflow-hidden rounded-2xl bg-[#111113] border border-white/[0.08] transition-colors duration-200",
-        "shadow-[0_1px_0_0_rgba(255,255,255,0.04)_inset,0_10px_30px_-15px_rgba(0,0,0,0.75)]",
-        interactive && "cursor-pointer hover:border-white/[0.16]",
+        "relative overflow-hidden rounded-2xl bg-[#F5F4F1] border border-[#4F646F]/[0.15] transition-colors duration-200",
+        "shadow-[0_1px_2px_rgba(30,36,40,0.04)]",
+        interactive && "cursor-pointer hover:border-[#4F646F]/35",
         className
       )}
     >
-      {/* Radial mouse-following spotlight glow */}
+      {/* Subtle architectural mouse-following sheen */}
       <div
         aria-hidden="true"
         className="pointer-events-none absolute -inset-px rounded-2xl transition-opacity duration-300"
         style={{
           opacity: hovered ? 1 : 0,
-          background: `radial-gradient(420px circle at ${coords.x}px ${coords.y}px, ${TONE_GLOW[tone]}, transparent 65%)`,
+          background: `radial-gradient(380px circle at ${coords.x}px ${coords.y}px, ${TONE_GLOW[tone]}, transparent 65%)`,
         }}
       />
       <div className="relative z-10 h-full">{children}</div>

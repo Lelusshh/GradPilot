@@ -65,26 +65,26 @@ function buildLocalStressFallback(
     if (shocks.lose_merit_year_2) {
       impacts.push(
         offer.merit_scholarship > 0
-          ? `Losing $${offer.merit_scholarship.toLocaleString()}/yr merit in Yrs 2–4 adds ~$${(offer.merit_scholarship * 3).toLocaleString()} before interest.`
-          : "Zero merit-renewal cliff exposure."
+          ? `Losing $${offer.merit_scholarship.toLocaleString()}/yr merit adds ~$${(offer.merit_scholarship * 3).toLocaleString()} before interest.`
+          : "No merit-renewal cliff exposure."
       );
     }
     if (shocks.salary_drop_15) {
       impacts.push(
-        `Starting salary drops to $${stressed.expected_starting_salary.toLocaleString()}; payment burden hits ${stressed.monthly_payment_burden_pct.toFixed(1)}% of net pay.`
+        `Starting salary drops to $${stressed.expected_starting_salary.toLocaleString()}; loan burden hits ${stressed.monthly_payment_burden_pct.toFixed(1)}% of net pay.`
       );
     }
     if (shocks.col_increase_10) {
-      impacts.push("10% rent & living inflation compresses campus budget and post-grad cashflow.");
+      impacts.push("10% rent inflation compresses campus and post-grad cashflow.");
     }
     if (shocks.fx_drop_12) {
       impacts.push(
         offer.is_international
-          ? `12% ${offer.currency_code}/USD FX drop inflates foreign tuition & housing.`
-          : "Insulated from foreign currency shock (USD billing)."
+          ? `12% ${offer.currency_code}/USD drop inflates foreign tuition and housing.`
+          : "Insulated from FX shock (USD billing)."
       );
     }
-    if (impacts.length === 0) impacts.push("Baseline active — toggle shocks above to stress-test durability.");
+    if (impacts.length === 0) impacts.push("Baseline active — toggle shocks above.");
 
     const survival: "Safe" | "Watch" | "At Risk" | "Critical" =
       stressed.resilience_score >= 68 && stressed.monthly_payment_burden_pct < 12
@@ -134,8 +134,8 @@ function buildLocalStressFallback(
     most_vulnerable_offer_id: mostVuln.offer_id,
     executive_summary:
       active.length === 0
-        ? `Baseline flight plan across ${reports.length} offers. Toggle real-world shocks to test survivability.`
-        : `Under ${active.length} active shock(s), ${mostRes.short_name} stays strongest (${mostRes.stressed_resilience_score}/100), while ${mostVuln.short_name} falls to ${mostVuln.stressed_resilience_score}/100 (+$${Math.round(mostVuln.extra_debt).toLocaleString()} extra debt).`,
+        ? `Baseline across ${reports.length} offers. Toggle shocks to test durability.`
+        : `Under ${active.length} active shock(s), ${mostRes.short_name} holds strongest (${mostRes.stressed_resilience_score}/100), while ${mostVuln.short_name} drops to ${mostVuln.stressed_resilience_score}/100 (+$${Math.round(mostVuln.extra_debt).toLocaleString()} extra debt).`,
   };
 }
 
@@ -172,42 +172,36 @@ export function StressTestView({ offers, params }: StressTestViewProps) {
     key: keyof ShockConfig;
     title: string;
     subtitle: string;
-    tag: string;
     icon: React.ComponentType<{ className?: string }>;
   }> = [
     {
       key: "lose_merit_year_2",
-      title: "Lose Merit Scholarship in Year 2",
-      subtitle: "Simulates dipping below GPA renewal threshold (3.3+ cliff)",
-      tag: "Merit Cliff",
+      title: "Lose Merit Aid (Yr 2)",
+      subtitle: "Dipping below GPA renewal threshold",
       icon: AlertTriangle,
     },
     {
       key: "salary_drop_15",
-      title: "Starting Salary -15% Below Avg",
-      subtitle: "Simulates hiring freeze or entry-level recession offer",
-      tag: "Career Shock",
+      title: "Starting Salary -15%",
+      subtitle: "Hiring slowdown below major average",
       icon: TrendingDown,
     },
     {
       key: "col_increase_10",
-      title: "Cost of Living / Rent +10%",
-      subtitle: "Simulates campus housing & post-grad urban rent inflation",
-      tag: "Inflation",
+      title: "Rent & Living +10%",
+      subtitle: "Housing and post-grad cost inflation",
       icon: Home,
     },
     {
       key: "fx_drop_12",
-      title: "Currency Exchange Drop -12%",
-      subtitle: "Simulates USD weakening against EUR for international offers",
-      tag: "FX Exposure",
+      title: "Currency Drop -12%",
+      subtitle: "USD weakening against EUR tuition",
       icon: Globe2,
     },
   ];
 
   const activeCount = Object.values(shocks).filter(Boolean).length;
 
-  // Build chart data comparing stressed 10-year Net Worth across all offers
   const stressChartData = report
     ? Array.from({ length: 10 }, (_, idx) => {
         const row: Record<string, string | number> = { year: `Yr ${idx + 1}` };
@@ -221,14 +215,13 @@ export function StressTestView({ offers, params }: StressTestViewProps) {
 
   return (
     <div className="space-y-5">
-      {/* Header + Quick Presets */}
       <div className="flex flex-col gap-3 sm:flex-row sm:items-center sm:justify-between">
         <div>
-          <h2 className="text-lg font-semibold text-[#FAFAFA]">
-            Stress-Test Mode &amp; Financial Resilience Engine
+          <h2 className="text-lg font-semibold text-[#1E2428]">
+            Stress-Test &amp; Resilience Engine
           </h2>
-          <p className="text-xs text-[#A1A1AA]">
-            Deterministic shock simulations powered by FastAPI (`POST /api/simulate/stress-test`) across all compared offers
+          <p className="text-xs text-[#4F646F]">
+            Deterministic shock simulations across all compared university offers
           </p>
         </div>
 
@@ -243,10 +236,10 @@ export function StressTestView({ offers, params }: StressTestViewProps) {
                 fx_drop_12: true,
               })
             }
-            className="inline-flex items-center gap-1.5 rounded-lg border border-[#F43F5E]/35 bg-[#F43F5E]/12 px-3 py-1.5 text-xs font-semibold text-[#F43F5E] transition-colors hover:bg-[#F43F5E]/20"
+            className="inline-flex items-center gap-1.5 rounded-xl bg-[#511730] px-3 py-1.5 text-xs font-medium text-[#F5F4F1] hover:bg-[#66203E]"
           >
             <Zap className="h-3.5 w-3.5" />
-            Max Turbulence (All 4)
+            All 4 Shocks
           </button>
           <button
             type="button"
@@ -258,15 +251,15 @@ export function StressTestView({ offers, params }: StressTestViewProps) {
                 fx_drop_12: false,
               })
             }
-            className="inline-flex items-center gap-1.5 rounded-lg border border-white/[0.1] bg-[#111113] px-3 py-1.5 text-xs font-medium text-[#A1A1AA] hover:text-[#FAFAFA]"
+            className="inline-flex items-center gap-1.5 rounded-xl border border-[#4F646F]/20 bg-[#F5F4F1] px-3 py-1.5 text-xs font-medium text-[#4F646F] hover:text-[#1E2428]"
           >
             <RotateCcw className="h-3.5 w-3.5" />
-            Clear Shocks
+            Reset
           </button>
         </div>
       </div>
 
-      {/* 4 Interactive Shock Toggle Cards */}
+      {/* Shock Toggles */}
       <div className="grid grid-cols-1 gap-3 sm:grid-cols-2 xl:grid-cols-4">
         {shockControls.map((ctrl) => {
           const Icon = ctrl.icon;
@@ -283,35 +276,23 @@ export function StressTestView({ offers, params }: StressTestViewProps) {
               className={cn(
                 "flex flex-col justify-between rounded-2xl border p-4 text-left transition-all",
                 active
-                  ? "border-[#F43F5E]/55 bg-[#F43F5E]/[0.08] shadow-[0_0_24px_-10px_rgba(244,63,94,0.65)]"
-                  : "border-white/[0.08] bg-[#111113] hover:border-white/[0.18]"
+                  ? "border-[#511730] bg-[#511730]/[0.06]"
+                  : "border-[#4F646F]/15 bg-[#F5F4F1] hover:border-[#4F646F]/35"
               )}
             >
               <div className="flex items-center justify-between gap-2">
-                <span
-                  className={cn(
-                    "inline-flex items-center gap-1.5 rounded-md border px-2 py-0.5 text-[10px] font-semibold uppercase tracking-wider",
-                    active
-                      ? "border-[#F43F5E]/40 bg-[#F43F5E]/15 text-[#F43F5E]"
-                      : "border-white/[0.08] bg-[#18181B] text-[#A1A1AA]"
-                  )}
-                >
-                  <Icon className="h-3 w-3" />
-                  {ctrl.tag}
-                </span>
-
-                {/* Toggle Pill */}
+                <Icon className={cn("h-4 w-4", active ? "text-[#511730]" : "text-[#4F646F]")} />
                 <span
                   className={cn(
                     "relative inline-flex h-5 w-9 items-center rounded-full transition-colors",
-                    active ? "bg-[#F43F5E]" : "bg-[#27272A]"
+                    active ? "bg-[#511730]" : "bg-[#D3D0CB]"
                   )}
                 >
                   <motion.span
                     layout
                     transition={SPRING_CONFIG}
                     className={cn(
-                      "inline-block h-3.5 w-3.5 rounded-full bg-[#FAFAFA] shadow",
+                      "inline-block h-3.5 w-3.5 rounded-full bg-[#F5F4F1] shadow-sm",
                       active ? "ml-[18px]" : "ml-[3px]"
                     )}
                   />
@@ -319,61 +300,49 @@ export function StressTestView({ offers, params }: StressTestViewProps) {
               </div>
 
               <div className="mt-3">
-                <div className="text-xs font-semibold text-[#FAFAFA]">{ctrl.title}</div>
-                <p className="mt-1 text-[11px] leading-relaxed text-[#A1A1AA]">{ctrl.subtitle}</p>
+                <div className="text-xs font-semibold text-[#1E2428]">{ctrl.title}</div>
+                <p className="mt-0.5 text-[11px] text-[#4F646F]">{ctrl.subtitle}</p>
               </div>
             </motion.button>
           );
         })}
       </div>
 
-      {/* Executive Summary */}
+      {/* Summary */}
       {!report && loading ? (
-        <SkeletonBlock className="h-20 w-full" />
+        <SkeletonBlock className="h-16 w-full" />
       ) : (
         report && (
-          <SpotlightCard
-            tone={activeCount === 0 ? "emerald" : "rose"}
-            className="p-4"
-          >
-            <div className="flex flex-wrap items-center justify-between gap-3">
-              <div className="flex items-start gap-3">
-                {activeCount === 0 ? (
-                  <ShieldCheck className="mt-0.5 h-5 w-5 shrink-0 text-[#10B981]" />
-                ) : (
-                  <ShieldAlert className="mt-0.5 h-5 w-5 shrink-0 text-[#F43F5E]" />
-                )}
-                <div>
-                  <div className="text-xs font-semibold text-[#FAFAFA]">
-                    {activeCount === 0
-                      ? "Baseline Flight Envelope"
-                      : `${activeCount} Real-World Shock${activeCount > 1 ? "s" : ""} Active`}
-                  </div>
-                  <p className="mt-0.5 text-xs text-[#A1A1AA]">{report.executive_summary}</p>
-                </div>
-              </div>
+          <SpotlightCard tone={activeCount === 0 ? "slate" : "crimson"} className="p-4">
+            <div className="flex items-start gap-3">
+              {activeCount === 0 ? (
+                <ShieldCheck className="mt-0.5 h-4 w-4 shrink-0 text-[#4F646F]" />
+              ) : (
+                <ShieldAlert className="mt-0.5 h-4 w-4 shrink-0 text-[#511730]" />
+              )}
+              <p className="text-xs text-[#1E2428]">{report.executive_summary}</p>
             </div>
           </SpotlightCard>
         )
       )}
 
-      {/* Resilience Scorecards Across All Offers */}
+      {/* Resilience Scorecards */}
       {report && (
         <div className="grid grid-cols-1 gap-4 md:grid-cols-2 xl:grid-cols-3">
           {report.reports.map((item, idx) => {
             const statusStyle =
               item.survival_status === "Safe"
-                ? "border-[#10B981]/35 bg-[#10B981]/12 text-[#10B981]"
+                ? "border-[#4F646F]/25 bg-[#4F646F]/10 text-[#2C3A42]"
                 : item.survival_status === "Watch"
-                ? "border-[#F59E0B]/35 bg-[#F59E0B]/12 text-[#F59E0B]"
-                : "border-[#F43F5E]/40 bg-[#F43F5E]/15 text-[#F43F5E]";
+                ? "border-[#4F646F]/20 bg-[#D3D0CB]/70 text-[#1E2428]"
+                : "border-[#511730]/30 bg-[#511730]/10 text-[#511730]";
 
             const ringColor =
               item.stressed_resilience_score >= 68
-                ? "#10B981"
+                ? "#4F646F"
                 : item.stressed_resilience_score >= 50
-                ? "#F59E0B"
-                : "#F43F5E";
+                ? "#877C70"
+                : "#511730";
 
             const circumference = 2 * Math.PI * 26;
             const dashOffset =
@@ -382,36 +351,29 @@ export function StressTestView({ offers, params }: StressTestViewProps) {
             return (
               <SpotlightCard
                 key={item.offer_id}
-                tone={
-                  item.survival_status === "Safe"
-                    ? "emerald"
-                    : item.survival_status === "Watch"
-                    ? "amber"
-                    : "rose"
-                }
+                tone={item.survival_status === "Safe" ? "slate" : "crimson"}
                 delay={idx * 0.04}
                 className="p-5"
               >
                 <div className="flex items-start justify-between gap-3">
                   <div>
-                    <span className={cn("rounded-full border px-2.5 py-0.5 text-[10px] font-semibold", statusStyle)}>
-                      {item.survival_status} • {item.stressed_tier}
+                    <span className={cn("rounded-full border px-2 py-0.5 text-[10px] font-semibold", statusStyle)}>
+                      {item.survival_status} · {item.stressed_tier}
                     </span>
-                    <h3 className="mt-2 text-base font-semibold text-[#FAFAFA]">
+                    <h3 className="mt-2 text-base font-semibold text-[#1E2428]">
                       {item.short_name}
                     </h3>
-                    <div className="text-[11px] text-[#71717A]">{item.offer_name}</div>
                   </div>
 
-                  {/* Animated Circular Resilience Gauge */}
+                  {/* Minimal Resilience Ring */}
                   <div className="relative flex h-16 w-16 shrink-0 items-center justify-center">
                     <svg className="h-16 w-16 -rotate-90" viewBox="0 0 64 64">
                       <circle
                         cx="32"
                         cy="32"
                         r="26"
-                        stroke="#27272A"
-                        strokeWidth="5"
+                        stroke="#D3D0CB"
+                        strokeWidth="4.5"
                         fill="none"
                       />
                       <motion.circle
@@ -419,7 +381,7 @@ export function StressTestView({ offers, params }: StressTestViewProps) {
                         cy="32"
                         r="26"
                         stroke={ringColor}
-                        strokeWidth="5"
+                        strokeWidth="4.5"
                         strokeLinecap="round"
                         fill="none"
                         strokeDasharray={circumference}
@@ -432,7 +394,7 @@ export function StressTestView({ offers, params }: StressTestViewProps) {
                         <AnimatedNumber value={item.stressed_resilience_score} kind="integer" />
                       </span>
                       {item.resilience_delta !== 0 && (
-                        <span className="text-[9px] font-mono text-[#F43F5E]">
+                        <span className="text-[9px] font-mono text-[#511730]">
                           {item.resilience_delta > 0 ? `+${item.resilience_delta}` : item.resilience_delta}
                         </span>
                       )}
@@ -440,16 +402,15 @@ export function StressTestView({ offers, params }: StressTestViewProps) {
                   </div>
                 </div>
 
-                {/* Before -> After Shock Delta Telemetry */}
-                <div className="mt-4 space-y-2 border-t border-white/[0.08] pt-3.5 text-xs">
+                <div className="mt-4 space-y-2 border-t border-[#4F646F]/12 pt-3.5 text-xs">
                   <div className="flex items-center justify-between">
-                    <span className="text-[#A1A1AA]">Stressed Grad Debt</span>
+                    <span className="text-[#4F646F]">Stressed Debt</span>
                     <div className="flex items-center gap-1.5">
-                      <span className="font-semibold text-[#F43F5E]">
+                      <span className="font-semibold text-[#511730]">
                         <AnimatedNumber value={item.stressed_debt_at_grad} kind="currency" />
                       </span>
                       {item.extra_debt > 0 && (
-                        <span className="rounded bg-[#F43F5E]/15 px-1.5 py-0.5 text-[10px] font-mono text-[#F43F5E]">
+                        <span className="rounded bg-[#511730]/10 px-1.5 py-0.5 text-[10px] font-mono text-[#511730]">
                           +{formatCurrency(item.extra_debt, true)}
                         </span>
                       )}
@@ -457,45 +418,37 @@ export function StressTestView({ offers, params }: StressTestViewProps) {
                   </div>
 
                   <div className="flex items-center justify-between">
-                    <span className="text-[#A1A1AA]">Monthly Loan Burden</span>
-                    <span className="font-semibold text-[#FAFAFA]">
+                    <span className="text-[#4F646F]">Monthly Burden</span>
+                    <span className="font-semibold text-[#1E2428]">
                       <AnimatedNumber value={item.stressed_monthly_payment} kind="currency" suffix="/mo" />{" "}
-                      <span className="text-[11px] text-[#F59E0B]">
+                      <span className="text-[11px] font-normal text-[#4F646F]">
                         (<AnimatedNumber value={item.stressed_payment_burden_pct} kind="percent" />)
                       </span>
                     </span>
                   </div>
 
                   <div className="flex items-center justify-between">
-                    <span className="text-[#A1A1AA]">Stressed Debt-Free</span>
-                    <span className="font-mono text-[#FAFAFA]">{item.stressed_debt_free_date}</span>
+                    <span className="text-[#4F646F]">Debt-Free Date</span>
+                    <span className="font-mono text-[#1E2428]">{item.stressed_debt_free_date}</span>
                   </div>
 
                   <div className="flex items-center justify-between">
-                    <span className="text-[#A1A1AA]">Year-10 Net Worth</span>
-                    <div className="flex items-center gap-1.5">
-                      <span
-                        className={cn(
-                          "font-semibold",
-                          item.stressed_year10_net_worth >= 0 ? "text-[#10B981]" : "text-[#F43F5E]"
-                        )}
-                      >
-                        <AnimatedNumber value={item.stressed_year10_net_worth} kind="currency" />
-                      </span>
-                      {item.net_worth_delta < -100 && (
-                        <span className="text-[10px] font-mono text-[#F43F5E]">
-                          ({formatCurrency(item.net_worth_delta, true)})
-                        </span>
+                    <span className="text-[#4F646F]">Year-10 Net Worth</span>
+                    <span
+                      className={cn(
+                        "font-semibold",
+                        item.stressed_year10_net_worth >= 0 ? "text-[#4F646F]" : "text-[#511730]"
                       )}
-                    </div>
+                    >
+                      <AnimatedNumber value={item.stressed_year10_net_worth} kind="currency" />
+                    </span>
                   </div>
                 </div>
 
-                {/* Specific Shock Impact Callouts */}
-                <div className="mt-3.5 space-y-1.5 border-t border-white/[0.06] pt-3">
+                <div className="mt-3.5 space-y-1 border-t border-[#4F646F]/10 pt-3">
                   {item.shock_impacts.map((imp, i) => (
-                    <div key={i} className="flex items-start gap-2 text-[11px] text-[#A1A1AA]">
-                      <span className="mt-1.5 h-1 w-1 shrink-0 rounded-full bg-[#F59E0B]" />
+                    <div key={i} className="flex items-start gap-2 text-[11px] text-[#4F646F]">
+                      <span className="mt-1.5 h-1 w-1 shrink-0 rounded-full bg-[#511730]" />
                       <span>{imp}</span>
                     </div>
                   ))}
@@ -506,48 +459,41 @@ export function StressTestView({ offers, params }: StressTestViewProps) {
         </div>
       )}
 
-      {/* Stressed Trajectory Comparison Chart */}
+      {/* Stressed Chart */}
       {report && (
-        <SpotlightCard className="p-5">
-          <div className="flex flex-wrap items-center justify-between gap-2">
-            <div>
-              <h3 className="text-sm font-semibold text-[#FAFAFA]">
-                Stressed 10-Year Net Worth Curves (Solid) vs. Baseline (Dashed)
-              </h3>
-              <p className="text-xs text-[#A1A1AA]">
-                Visualizes how far each university&apos;s financial trajectory degrades under active real-world shocks
-              </p>
-            </div>
-          </div>
-
-          <div className="mt-4 h-[310px] w-full">
+        <SpotlightCard className="p-6">
+          <h3 className="text-sm font-semibold text-[#1E2428]">
+            Stressed Trajectory (Solid) vs. Baseline (Dashed)
+          </h3>
+          <div className="mt-4 h-[290px] w-full">
             <ResponsiveContainer width="100%" height="100%">
               <LineChart data={stressChartData} margin={{ top: 10, right: 16, left: 4, bottom: 0 }}>
-                <CartesianGrid stroke="rgba(255,255,255,0.05)" strokeDasharray="3 3" vertical={false} />
+                <CartesianGrid stroke="rgba(79,100,111,0.12)" strokeDasharray="3 3" vertical={false} />
                 <XAxis
                   dataKey="year"
-                  tick={{ fill: "#A1A1AA", fontSize: 11, fontFamily: "var(--font-jetbrains-mono)" }}
-                  axisLine={{ stroke: "rgba(255,255,255,0.08)" }}
+                  tick={{ fill: "#4F646F", fontSize: 11, fontFamily: "var(--font-jetbrains-mono)" }}
+                  axisLine={{ stroke: "rgba(79,100,111,0.2)" }}
                   tickLine={false}
                 />
                 <YAxis
                   tickFormatter={(v: number) => formatCurrency(v, true)}
-                  tick={{ fill: "#A1A1AA", fontSize: 11, fontFamily: "var(--font-jetbrains-mono)" }}
+                  tick={{ fill: "#4F646F", fontSize: 11, fontFamily: "var(--font-jetbrains-mono)" }}
                   axisLine={false}
                   tickLine={false}
-                  width={68}
+                  width={64}
                 />
                 <Tooltip
                   contentStyle={{
-                    backgroundColor: "#111113",
-                    borderColor: "rgba(255,255,255,0.12)",
+                    backgroundColor: "#F5F4F1",
+                    borderColor: "rgba(79,100,111,0.22)",
                     borderRadius: "12px",
                     fontSize: "12px",
+                    color: "#1E2428",
                   }}
                   formatter={(val: number) => formatCurrency(val)}
                 />
                 <Legend wrapperStyle={{ fontSize: "11px" }} />
-                <ReferenceLine y={0} stroke="rgba(255,255,255,0.22)" strokeDasharray="4 4" />
+                <ReferenceLine y={0} stroke="rgba(79,100,111,0.35)" strokeDasharray="4 4" />
                 {report.reports.map((rep, idx) => {
                   const color = offerAccentHex(idx);
                   return (
@@ -563,7 +509,7 @@ export function StressTestView({ offers, params }: StressTestViewProps) {
                       <Line
                         type="monotone"
                         dataKey={`${rep.offer_id}_base`}
-                        name={`${rep.short_name} (Baseline)`}
+                        name={`${rep.short_name} (Base)`}
                         stroke={color}
                         strokeOpacity={0.35}
                         strokeWidth={1.5}

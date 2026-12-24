@@ -3,31 +3,28 @@
 @tailwind utilities;
 
 :root {
-  color-scheme: dark;
+  color-scheme: light;
   --font-inter: "Inter", system-ui, -apple-system, BlinkMacSystemFont, "Segoe UI", sans-serif;
   --font-jetbrains-mono: "JetBrains Mono", ui-monospace, SFMono-Regular, Menlo, monospace;
-  --bg-canvas: #09090b;
-  --bg-card: #111113;
-  --border-subtle: rgba(255, 255, 255, 0.08);
-  --emerald: #10b981;
-  --amber: #f59e0b;
-  --rose: #f43f5e;
+  --dust-grey: #d3d0cb;
+  --dust-canvas: #dedcd7;
+  --dust-surface: #f5f4f1;
+  --dust-inset: #eae8e3;
+  --crimson-violet: #511730;
+  --blue-slate: #4f646f;
+  --ink-primary: #1e2428;
 }
 
 html,
 body {
-  background-color: #09090b;
-  color: #fafafa;
+  background-color: #dedcd7;
+  color: #1e2428;
   overflow-x: hidden;
 }
 
-/* Subtle architectural fintech grid backdrop */
-.bg-fintech-grid {
-  background-image:
-    radial-gradient(circle at 50% -15%, rgba(16, 185, 129, 0.09), transparent 55%),
-    linear-gradient(to right, rgba(255, 255, 255, 0.025) 1px, transparent 1px),
-    linear-gradient(to bottom, rgba(255, 255, 255, 0.025) 1px, transparent 1px);
-  background-size: 100% 100%, 48px 48px, 48px 48px;
+/* Subtle warm editorial canvas — zero noisy grid clutter */
+.bg-editorial-canvas {
+  background: linear-gradient(180deg, #e5e3de 0%, #d3d0cb 100%);
 }
 
 .tabular-nums-mono {
@@ -35,26 +32,26 @@ body {
   font-variant-numeric: tabular-nums;
 }
 
-/* Shimmering dark skeleton loader */
-.skeleton-dark {
+/* Shimmering stone skeleton loader */
+.skeleton-stone {
   background: linear-gradient(
     90deg,
-    rgba(255, 255, 255, 0.03) 25%,
-    rgba(255, 255, 255, 0.09) 50%,
-    rgba(255, 255, 255, 0.03) 75%
+    rgba(79, 100, 111, 0.06) 25%,
+    rgba(79, 100, 111, 0.14) 50%,
+    rgba(79, 100, 111, 0.06) 75%
   );
   background-size: 200% 100%;
   animation: shimmer 1.8s linear infinite;
 }
 
-/* Precision fintech range slider */
+/* Minimalist precision range slider */
 input[type="range"].fintech-slider {
   -webkit-appearance: none;
   appearance: none;
   width: 100%;
-  height: 5px;
+  height: 4px;
   border-radius: 9999px;
-  background: #27272a;
+  background: #d3d0cb;
   outline: none;
   cursor: pointer;
 }
@@ -62,48 +59,47 @@ input[type="range"].fintech-slider {
 input[type="range"].fintech-slider::-webkit-slider-thumb {
   -webkit-appearance: none;
   appearance: none;
-  width: 16px;
-  height: 16px;
+  width: 15px;
+  height: 15px;
   border-radius: 9999px;
-  background: #fafafa;
-  border: 2px solid #10b981;
-  box-shadow: 0 0 0 4px rgba(16, 185, 129, 0.16), 0 2px 6px rgba(0, 0, 0, 0.65);
-  transition: transform 0.14s ease, box-shadow 0.14s ease;
+  background: #f5f4f1;
+  border: 2px solid #4f646f;
+  box-shadow: 0 1px 4px rgba(30, 36, 40, 0.22);
+  transition: transform 0.14s ease, border-color 0.14s ease;
 }
 
 input[type="range"].fintech-slider::-webkit-slider-thumb:hover {
-  transform: scale(1.14);
-  box-shadow: 0 0 0 6px rgba(16, 185, 129, 0.24), 0 2px 10px rgba(0, 0, 0, 0.8);
+  transform: scale(1.12);
+  border-color: #511730;
 }
 
 input[type="range"].fintech-slider::-moz-range-thumb {
-  width: 16px;
-  height: 16px;
+  width: 15px;
+  height: 15px;
   border-radius: 9999px;
-  background: #fafafa;
-  border: 2px solid #10b981;
-  box-shadow: 0 0 0 4px rgba(16, 185, 129, 0.16);
+  background: #f5f4f1;
+  border: 2px solid #4f646f;
+  box-shadow: 0 1px 4px rgba(30, 36, 40, 0.22);
   transition: transform 0.14s ease;
 }
 
-/* Amber accent slider variant */
-input[type="range"].fintech-slider-amber::-webkit-slider-thumb {
-  border-color: #f59e0b;
-  box-shadow: 0 0 0 4px rgba(245, 158, 11, 0.16), 0 2px 6px rgba(0, 0, 0, 0.65);
+/* Crimson accent slider variant */
+input[type="range"].fintech-slider-crimson::-webkit-slider-thumb {
+  border-color: #511730;
 }
 
-/* Custom thin dark scrollbar */
+/* Minimal thin scrollbar */
 ::-webkit-scrollbar {
-  width: 8px;
-  height: 8px;
+  width: 7px;
+  height: 7px;
 }
 ::-webkit-scrollbar-track {
-  background: #09090b;
+  background: #d3d0cb;
 }
 ::-webkit-scrollbar-thumb {
-  background: #27272a;
+  background: #a9a59e;
   border-radius: 9999px;
 }
 ::-webkit-scrollbar-thumb:hover {
-  background: #3f3f46;
+  background: #4f646f;
 }
