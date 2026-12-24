@@ -1,4 +1,4 @@
-export type OfferCategory = "private_us" | "public_us" | "international_eu" | "custom";
+export type OfferCategory = "private_us" | "public_us" | "international_eu" | "international_cn" | "custom";
 export type HousingMode = "dorm" | "shared" | "family";
 export type ResilienceTier = "Antifragile" | "Resilient" | "Moderate" | "Strained" | "Critical";
 export type WorkspaceTab = "simulator" | "compare" | "xray" | "stress-test" | "gap-closer";

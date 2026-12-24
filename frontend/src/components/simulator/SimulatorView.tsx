@@ -14,6 +14,8 @@ import {
 import { useTheme } from "@/components/theme/ThemeProvider";
 import { AnimatedNumber } from "@/components/ui/AnimatedNumber";
 import { SpotlightCard } from "@/components/ui/SpotlightCard";
+import { UniversityDropdown } from "@/components/ui/UniversityDropdown";
+import type { CatalogUniversity } from "@/lib/university-catalog";
 import { FlightControls } from "./FlightControls";
 import { TimelineScrubber } from "./TimelineScrubber";
 import { TrajectoryChart } from "./TrajectoryChart";
@@ -43,6 +45,7 @@ interface SimulatorViewProps {
   onOpenAddOffer: () => void;
   onOpenEditProfile: () => void;
   onOpenExamples: () => void;
+  onAddCatalogUniversity: (uni: CatalogUniversity) => Promise<void>;
 }
 
 export function SimulatorView({
@@ -59,6 +62,7 @@ export function SimulatorView({
   onOpenAddOffer,
   onOpenEditProfile,
   onOpenExamples,
+  onAddCatalogUniversity,
 }: SimulatorViewProps) {
   const { isDark } = useTheme();
   const [selectedYear, setSelectedYear] = useState<number>(4);
@@ -83,7 +87,7 @@ export function SimulatorView({
   return (
     <div className="space-y-4">
       {/* Top Workspace Control Bar: Accented Edit Profile + Offer Switcher + Examples */}
-      <SpotlightCard className="p-4">
+      <SpotlightCard className="z-30 overflow-visible p-4">
         <div className="flex flex-col gap-3.5 lg:flex-row lg:items-center lg:justify-between">
           {/* Student Profile + Accented Edit CTA */}
           <div className="flex flex-wrap items-center gap-3">
@@ -117,6 +121,11 @@ export function SimulatorView({
 
           {/* Right Quick Actions */}
           <div className="flex flex-wrap items-center gap-2 text-xs">
+            <UniversityDropdown
+              label="Universities"
+              align="right"
+              onSelect={onAddCatalogUniversity}
+            />
             <button
               type="button"
               onClick={onOpenExamples}

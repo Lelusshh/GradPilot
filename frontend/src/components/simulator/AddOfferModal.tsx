@@ -3,7 +3,9 @@
 import React, { useState } from "react";
 import { AnimatePresence, motion } from "framer-motion";
 import { Globe2, Plus, X } from "lucide-react";
+import { UniversityDropdown } from "@/components/ui/UniversityDropdown";
 import type { OfferCategory, UniversityOfferBase } from "@/lib/types";
+import type { CatalogUniversity } from "@/lib/university-catalog";
 import { cn, formatCurrency, SPRING_CONFIG } from "@/lib/utils";
 
 interface AddOfferModalProps {
@@ -125,6 +127,35 @@ export function AddOfferModal({ open, onClose, onSubmit }: AddOfferModalProps) {
     setDraft((prev) => ({ ...prev, [key]: value }));
   };
 
+  const applyCatalogUniversity = (uni: CatalogUniversity) => {
+    const o = uni.offer;
+    setDraft({
+      name: o.name,
+      short_name: o.short_name,
+      location: o.location,
+      category: o.category,
+      is_international: o.is_international,
+      annual_tuition: o.annual_tuition,
+      annual_fees: o.annual_fees,
+      annual_housing_dorm: o.annual_housing_dorm,
+      annual_housing_shared: o.annual_housing_shared,
+      annual_housing_family: o.annual_housing_family,
+      annual_books_misc: o.annual_books_misc,
+      merit_scholarship: o.merit_scholarship,
+      need_grant: o.need_grant,
+      work_study_award: o.work_study_award,
+      subsidized_loan: o.subsidized_loan,
+      unsubsidized_loan: o.unsubsidized_loan,
+      parent_plus_loan: o.parent_plus_loan,
+      default_loan_apr: o.default_loan_apr,
+      visa_fees_total: o.hidden_costs.visa_fees_total,
+      intl_health_insurance_annual: o.hidden_costs.intl_health_insurance_annual,
+      flights_annual: o.hidden_costs.flights_annual,
+      tuition_inflation_pct: o.hidden_costs.tuition_inflation_pct,
+      currency_buffer_pct: o.hidden_costs.currency_buffer_pct,
+    });
+  };
+
   const num = (v: string) => {
     const parsed = parseFloat(v);
     return Number.isFinite(parsed) && parsed >= 0 ? parsed : 0;
@@ -159,7 +190,12 @@ export function AddOfferModal({ open, onClose, onSubmit }: AddOfferModalProps) {
       location: draft.location.trim() || (draft.is_international ? "International" : "United States"),
       category: draft.category,
       is_international: draft.is_international,
-      currency_code: draft.is_international ? "EUR" : "USD",
+      currency_code:
+        draft.category === "international_cn"
+          ? "CNY"
+          : draft.is_international
+          ? "EUR"
+          : "USD",
       annual_tuition: draft.annual_tuition,
       annual_fees: draft.annual_fees,
       annual_housing_dorm: draft.annual_housing_dorm,
@@ -242,23 +278,17 @@ export function AddOfferModal({ open, onClose, onSubmit }: AddOfferModalProps) {
             {/* Form Body */}
             <form onSubmit={(e) => void handleSubmit(e)} className="flex flex-1 flex-col overflow-hidden">
               <div className="flex-1 space-y-5 overflow-y-auto px-6 py-5">
-                {/* Quick Preset Fillers */}
-                <div className="flex flex-wrap items-center gap-2">
-                  <span className="text-[11px] text-[var(--ink-subtle)]">Start from:</span>
-                  {[
-                    { id: "blank", label: "Custom Defaults" },
-                    { id: "us_private", label: "Private US Example" },
-                    { id: "eu_intl", label: "EU International Example" },
-                  ].map((p) => (
-                    <button
-                      key={p.id}
-                      type="button"
-                      onClick={() => setDraft(PRESETS[p.id])}
-                      className="rounded-lg border border-[var(--border-subtle)] bg-[var(--bg-inset)] px-2.5 py-1 text-[11px] font-medium text-[var(--ink-secondary)] transition-colors hover:border-[var(--crimson-border)] hover:text-[var(--ink-primary)]"
-                    >
-                      {p.label}
-                    </button>
-                  ))}
+                {/* Popular University Autofill Dropdown */}
+                <div className="space-y-2">
+                  <div className="text-[11px] font-medium uppercase tracking-wider text-[var(--ink-secondary)]">
+                    Autofill from Popular Universities (USA · Europe · China)
+                  </div>
+                  <UniversityDropdown
+                    fullWidth
+                    label={draft.name ? `Selected: ${draft.short_name || draft.name}` : "Choose a University (MIT, Stanford, ETH Zurich, Tsinghua...)"}
+                    actionHint="Fill"
+                    onSelect={applyCatalogUniversity}
+                  />
                 </div>
 
                 {/* Section 1: Identity */}
@@ -301,7 +331,7 @@ export function AddOfferModal({ open, onClose, onSubmit }: AddOfferModalProps) {
                       onChange={(e) => {
                         const cat = e.target.value as OfferCategory;
                         updateField("category", cat);
-                        if (cat === "international_eu") {
+                        if (cat === "international_eu" || cat === "international_cn") {
                           updateField("is_international", true);
                         }
                       }}
@@ -310,7 +340,8 @@ export function AddOfferModal({ open, onClose, onSubmit }: AddOfferModalProps) {
                       <option value="custom">Custom Offer</option>
                       <option value="private_us">Private US</option>
                       <option value="public_us">Public In-State</option>
-                      <option value="international_eu">EU / International</option>
+                      <option value="international_eu">Europe International</option>
+                      <option value="international_cn">China International</option>
                     </select>
                   </div>
                   <div className="flex items-end pb-1">

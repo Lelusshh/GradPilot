@@ -15,6 +15,7 @@ import { DashboardSkeleton } from "@/components/ui/SkeletonLoader";
 import { XRayView } from "@/components/xray/XRayView";
 import { api } from "@/lib/api";
 import { FALLBACK_DEMO_DATA, simulateOfferLocally } from "@/lib/local-engine";
+import type { CatalogUniversity } from "@/lib/university-catalog";
 import type {
   SimulationParams,
   SimulationResult,
@@ -169,6 +170,19 @@ export default function GradPilotWorkspacePage() {
     showToast(`Added ${created.short_name} to simulator.`);
   };
 
+  const handleAddCatalogUniversity = async (uni: CatalogUniversity) => {
+    const existing = workspaceActive
+      ? offers.find((o) => o.name === uni.offer.name)
+      : undefined;
+    if (existing) {
+      setActiveOfferId(existing.id);
+      setActiveTab("simulator");
+      showToast(`Switched to ${existing.short_name}.`);
+      return;
+    }
+    await handleAddOfferToSimulator(uni.offer);
+  };
+
   const handleDeleteOffer = async (offerId: string) => {
     try {
       await api.deleteOffer(offerId);
@@ -252,6 +266,7 @@ export default function GradPilotWorkspacePage() {
                 onOpenExamples={() => setExamplesOpen(true)}
                 onJumpToXRay={() => handleSelectTab("xray")}
                 onOpenAddOffer={() => setAddOfferOpen(true)}
+                onSelectCatalogUniversity={handleAddCatalogUniversity}
                 isLoading={isLoadingDemo}
               />
             </motion.div>
@@ -282,6 +297,7 @@ export default function GradPilotWorkspacePage() {
                   onOpenAddOffer={() => setAddOfferOpen(true)}
                   onOpenEditProfile={() => setEditProfileOpen(true)}
                   onOpenExamples={() => setExamplesOpen(true)}
+                  onAddCatalogUniversity={handleAddCatalogUniversity}
                 />
               )}
 
@@ -344,11 +360,8 @@ export default function GradPilotWorkspacePage() {
       />
 
       <footer className="mt-14 border-t border-[var(--border-subtle)] py-5">
-        <div className="mx-auto flex max-w-[1360px] flex-col items-center justify-between gap-2 px-4 text-[11px] text-[var(--ink-secondary)] sm:flex-row sm:px-6">
+        <div className="mx-auto flex max-w-[1360px] items-center justify-center px-4 text-center text-[11px] text-[var(--ink-secondary)] sm:px-6">
           <span>GradPilot · Cosmo Hacks 2026</span>
-          <span className="tabular-nums-mono text-[var(--ink-subtle)]">
-            Dust Grey · Crimson Violet · Blue Slate
-          </span>
         </div>
       </footer>
     </div>

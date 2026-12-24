@@ -53,7 +53,9 @@ export function categoryLabel(category: OfferCategory): string {
     case "public_us":
       return "Public In-State";
     case "international_eu":
-      return "EU International";
+      return "Europe Intl";
+    case "international_cn":
+      return "China Intl";
     default:
       return "Custom Offer";
   }

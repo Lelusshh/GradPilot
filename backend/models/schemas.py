@@ -2,7 +2,7 @@ from typing import Literal, Optional
 from pydantic import BaseModel, ConfigDict, Field
 
 
-OfferCategory = Literal["private_us", "public_us", "international_eu", "custom"]
+OfferCategory = Literal["private_us", "public_us", "international_eu", "international_cn", "custom"]
 HousingMode = Literal["dorm", "shared", "family"]
 ResilienceTier = Literal["Antifragile", "Resilient", "Moderate", "Strained", "Critical"]
 
