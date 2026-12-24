@@ -28,21 +28,21 @@ export function formatSignedCurrency(value: number): string {
 }
 
 export function resilienceColorClass(score: number): string {
-  if (score >= 68) return "text-[#4F646F]";
-  if (score >= 50) return "text-[#7A6B5D]";
-  return "text-[#511730]";
+  if (score >= 68) return "text-[var(--slate-text)]";
+  if (score >= 50) return "text-[var(--ink-secondary)]";
+  return "text-[var(--crimson-text)]";
 }
 
 export function resilienceBadgeStyle(tier: ResilienceTier): string {
   switch (tier) {
     case "Antifragile":
     case "Resilient":
-      return "bg-[#4F646F]/12 text-[#2F4049] border-[#4F646F]/25";
+      return "bg-[var(--slate-soft)] text-[var(--slate-text)] border-[var(--slate-border)]";
     case "Moderate":
-      return "bg-[#D3D0CB]/60 text-[#47433E] border-[#4F646F]/20";
+      return "bg-[var(--bg-inset)] text-[var(--ink-secondary)] border-[var(--border-subtle)]";
     case "Strained":
     case "Critical":
-      return "bg-[#511730]/10 text-[#511730] border-[#511730]/25";
+      return "bg-[var(--crimson-soft)] text-[var(--crimson-text)] border-[var(--crimson-border)]";
   }
 }
 
@@ -59,10 +59,14 @@ export function categoryLabel(category: OfferCategory): string {
   }
 }
 
-export function offerAccentHex(index: number): string {
-  // Purely harmonized around Crimson Violet (#511730), Blue Slate (#4F646F), and Warm Dust Stone
-  const palette = ["#511730", "#4F646F", "#877C70", "#7D3554", "#31424B"];
-  return palette[index % palette.length];
+export function offerAccentHex(index: number, isDark = false): string {
+  if (isDark) {
+    // Crimson Red + Lightened Blue Slate + Dust Grey (#D3D0CB)
+    const darkPalette = ["#C84B73", "#8FA8B5", "#D3D0CB", "#9A3357", "#6E8591"];
+    return darkPalette[index % darkPalette.length];
+  }
+  const lightPalette = ["#511730", "#4F646F", "#877C70", "#7D3554", "#31424B"];
+  return lightPalette[index % lightPalette.length];
 }
 
 export const SPRING_CONFIG = {

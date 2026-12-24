@@ -4,7 +4,7 @@ import React from "react";
 import { cn } from "@/lib/utils";
 
 export function SkeletonBlock({ className }: { className?: string }) {
-  return <div className={cn("skeleton-stone rounded-xl border border-[#4F646F]/10", className)} />;
+  return <div className={cn("skeleton-stone rounded-xl border border-[var(--border-subtle)]", className)} />;
 }
 
 export function DashboardSkeleton() {

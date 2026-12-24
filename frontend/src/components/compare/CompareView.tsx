@@ -15,6 +15,7 @@ import {
   YAxis,
 } from "recharts";
 import { ArrowUpRight, CheckCircle2, Trophy } from "lucide-react";
+import { useTheme } from "@/components/theme/ThemeProvider";
 import { AnimatedNumber } from "@/components/ui/AnimatedNumber";
 import { SpotlightCard } from "@/components/ui/SpotlightCard";
 import type { SimulationResult, UniversityOffer } from "@/lib/types";
@@ -37,8 +38,20 @@ export function CompareView({
   resultsByOffer,
   onInspectOffer,
 }: CompareViewProps) {
+  const { isDark } = useTheme();
   const results = offers.map((o) => resultsByOffer[o.id]).filter(Boolean);
   if (results.length === 0) return null;
+
+  const tickColor = isDark ? "#A29F99" : "#4F646F";
+  const gridColor = isDark ? "rgba(211,208,203,0.09)" : "rgba(79,100,111,0.12)";
+  const axisLineColor = isDark ? "rgba(211,208,203,0.16)" : "rgba(79,100,111,0.2)";
+  const tooltipStyle = {
+    backgroundColor: isDark ? "#201F1D" : "#F5F4F1",
+    borderColor: isDark ? "rgba(211,208,203,0.22)" : "rgba(79,100,111,0.22)",
+    borderRadius: "12px",
+    fontSize: "12px",
+    color: isDark ? "#D3D0CB" : "#1E2428",
+  };
 
   const bestNetWorth = [...results].sort((a, b) => b.year_10_net_worth - a.year_10_net_worth)[0];
   const lowestDebt = [...results].sort(
@@ -70,39 +83,35 @@ export function CompareView({
 
   return (
     <div className="space-y-5">
-      {/* Executive Verdict */}
       <SpotlightCard tone="slate" className="p-5">
-        <div className="flex flex-col gap-3 sm:flex-row sm:items-center sm:justify-between">
-          <div className="flex items-start gap-3">
-            <div className="flex h-9 w-9 shrink-0 items-center justify-center rounded-xl bg-[#4F646F]/12 text-[#4F646F]">
-              <Trophy className="h-4 w-4" />
+        <div className="flex items-start gap-3">
+          <div className="flex h-9 w-9 shrink-0 items-center justify-center rounded-xl bg-[var(--slate-soft)] text-[var(--slate-text)]">
+            <Trophy className="h-4 w-4" />
+          </div>
+          <div>
+            <div className="text-[11px] font-medium uppercase tracking-wider text-[var(--ink-secondary)]">
+              Portfolio Verdict
             </div>
-            <div>
-              <div className="text-[11px] font-medium uppercase tracking-wider text-[#4F646F]">
-                Portfolio Verdict
-              </div>
-              <h2 className="mt-0.5 text-base font-semibold text-[#1E2428]">
-                {bestNetWorth.short_name} leads Year-10 net worth by{" "}
-                <span className="text-[#4F646F]">
-                  <AnimatedNumber value={spread} kind="currency" />
-                </span>
-              </h2>
-              <p className="mt-0.5 text-xs text-[#4F646F]">
-                Lowest Debt: <strong className="text-[#1E2428]">{lowestDebt.short_name}</strong> ·
-                Highest Resilience:{" "}
-                <strong className="text-[#1E2428]">
-                  {highestResilience.short_name} ({highestResilience.resilience_score}/100)
-                </strong>
-              </p>
-            </div>
+            <h2 className="mt-0.5 text-base font-semibold text-[var(--ink-primary)]">
+              {bestNetWorth.short_name} leads Year-10 net worth by{" "}
+              <span className="text-[var(--slate-text)]">
+                <AnimatedNumber value={spread} kind="currency" />
+              </span>
+            </h2>
+            <p className="mt-0.5 text-xs text-[var(--ink-secondary)]">
+              Lowest Debt: <strong className="text-[var(--ink-primary)]">{lowestDebt.short_name}</strong> ·
+              Highest Resilience:{" "}
+              <strong className="text-[var(--ink-primary)]">
+                {highestResilience.short_name} ({highestResilience.resilience_score}/100)
+              </strong>
+            </p>
           </div>
         </div>
       </SpotlightCard>
 
-      {/* Offer Comparison Cards */}
       <div className="grid grid-cols-1 gap-4 md:grid-cols-2 xl:grid-cols-3">
         {results.map((r, idx) => {
-          const accent = offerAccentHex(idx);
+          const accent = offerAccentHex(idx, isDark);
           const isBestNW = r.offer_id === bestNetWorth.offer_id;
           const isLowestDebt = r.offer_id === lowestDebt.offer_id;
 
@@ -115,11 +124,8 @@ export function CompareView({
             >
               <div>
                 <div className="flex items-center justify-between gap-2">
-                  <div className="flex items-center gap-2 text-[11px] text-[#4F646F]">
-                    <span
-                      className="h-2 w-2 rounded-full"
-                      style={{ backgroundColor: accent }}
-                    />
+                  <div className="flex items-center gap-2 text-[11px] text-[var(--ink-secondary)]">
+                    <span className="h-2 w-2 rounded-full" style={{ backgroundColor: accent }} />
                     <span>{categoryLabel(r.category)}</span>
                   </div>
                   <span
@@ -132,66 +138,68 @@ export function CompareView({
                   </span>
                 </div>
 
-                <h3 className="mt-2.5 text-base font-semibold text-[#1E2428]">{r.offer_name}</h3>
+                <h3 className="mt-2.5 text-base font-semibold text-[var(--ink-primary)]">
+                  {r.offer_name}
+                </h3>
 
                 {(isBestNW || isLowestDebt) && (
                   <div className="mt-2 flex flex-wrap gap-1.5">
                     {isBestNW && (
-                      <span className="inline-flex items-center gap-1 rounded-full bg-[#4F646F]/12 px-2 py-0.5 text-[10px] font-medium text-[#2C3A42]">
+                      <span className="inline-flex items-center gap-1 rounded-full bg-[var(--slate-soft)] px-2 py-0.5 text-[10px] font-medium text-[var(--slate-text)]">
                         <CheckCircle2 className="h-3 w-3" /> Best Net Worth
                       </span>
                     )}
                     {isLowestDebt && (
-                      <span className="inline-flex items-center gap-1 rounded-full bg-[#4F646F]/12 px-2 py-0.5 text-[10px] font-medium text-[#2C3A42]">
+                      <span className="inline-flex items-center gap-1 rounded-full bg-[var(--slate-soft)] px-2 py-0.5 text-[10px] font-medium text-[var(--slate-text)]">
                         <CheckCircle2 className="h-3 w-3" /> Lowest Debt
                       </span>
                     )}
                   </div>
                 )}
 
-                <div className="mt-4 space-y-2.5 border-t border-[#4F646F]/12 pt-4 text-xs">
+                <div className="mt-4 space-y-2.5 border-t border-[var(--border-subtle)] pt-4 text-xs">
                   <div className="flex items-center justify-between">
-                    <span className="text-[#4F646F]">4-Yr Net Cost</span>
-                    <span className="font-semibold text-[#1E2428]">
+                    <span className="text-[var(--ink-secondary)]">4-Yr Net Cost</span>
+                    <span className="font-semibold text-[var(--ink-primary)]">
                       <AnimatedNumber value={r.four_year_net_cost} kind="currency" />
                     </span>
                   </div>
                   <div className="flex items-center justify-between">
-                    <span className="text-[#4F646F]">4-Yr Free Aid</span>
-                    <span className="font-semibold text-[#4F646F]">
+                    <span className="text-[var(--ink-secondary)]">4-Yr Free Aid</span>
+                    <span className="font-semibold text-[var(--slate-text)]">
                       <AnimatedNumber value={r.four_year_free_aid} kind="currency" />
                     </span>
                   </div>
                   <div className="flex items-center justify-between">
-                    <span className="text-[#4F646F]">4-Yr Hidden Costs</span>
-                    <span className="font-semibold text-[#511730]">
+                    <span className="text-[var(--ink-secondary)]">4-Yr Hidden Costs</span>
+                    <span className="font-semibold text-[var(--crimson-text)]">
                       +<AnimatedNumber value={r.four_year_hidden_costs} kind="currency" />
                     </span>
                   </div>
                   <div className="flex items-center justify-between">
-                    <span className="text-[#4F646F]">Debt at Graduation</span>
-                    <span className="font-semibold text-[#511730]">
+                    <span className="text-[var(--ink-secondary)]">Debt at Graduation</span>
+                    <span className="font-semibold text-[var(--crimson-text)]">
                       <AnimatedNumber value={r.total_debt_at_graduation} kind="currency" />
                     </span>
                   </div>
                   <div className="flex items-center justify-between">
-                    <span className="text-[#4F646F]">Monthly Payment</span>
-                    <span className="font-semibold text-[#1E2428]">
+                    <span className="text-[var(--ink-secondary)]">Monthly Payment</span>
+                    <span className="font-semibold text-[var(--ink-primary)]">
                       <AnimatedNumber value={r.monthly_loan_payment} kind="currency" suffix="/mo" />
                     </span>
                   </div>
                   <div className="flex items-center justify-between">
-                    <span className="text-[#4F646F]">Debt-Free Date</span>
-                    <span className="font-semibold tabular-nums-mono text-[#1E2428]">
+                    <span className="text-[var(--ink-secondary)]">Debt-Free Date</span>
+                    <span className="font-semibold tabular-nums-mono text-[var(--ink-primary)]">
                       {r.debt_free_date}
                     </span>
                   </div>
-                  <div className="flex items-center justify-between border-t border-[#4F646F]/12 pt-2.5">
-                    <span className="font-medium text-[#1E2428]">Year-10 Net Worth</span>
+                  <div className="flex items-center justify-between border-t border-[var(--border-subtle)] pt-2.5">
+                    <span className="font-medium text-[var(--ink-primary)]">Year-10 Net Worth</span>
                     <span
                       className={cn(
                         "text-sm font-bold",
-                        r.year_10_net_worth >= 0 ? "text-[#4F646F]" : "text-[#511730]"
+                        r.year_10_net_worth >= 0 ? "text-[var(--slate-text)]" : "text-[var(--crimson-text)]"
                       )}
                     >
                       <AnimatedNumber value={r.year_10_net_worth} kind="currency" />
@@ -203,7 +211,7 @@ export function CompareView({
               <button
                 type="button"
                 onClick={() => onInspectOffer(r.offer_id)}
-                className="mt-4 inline-flex w-full items-center justify-center gap-1.5 rounded-xl border border-[#4F646F]/20 bg-[#EAE8E3]/70 py-2 text-xs font-medium text-[#1E2428] transition-colors hover:border-[#511730] hover:bg-[#511730] hover:text-[#F5F4F1]"
+                className="mt-4 inline-flex w-full items-center justify-center gap-1.5 rounded-xl border border-[var(--border-subtle)] bg-[var(--bg-inset)] py-2 text-xs font-medium text-[var(--ink-primary)] transition-colors hover:border-[var(--crimson-border)] hover:bg-[var(--crimson-fill)] hover:text-[var(--on-crimson)]"
               >
                 <span>Open in Simulator</span>
                 <ArrowUpRight className="h-3.5 w-3.5" />
@@ -213,55 +221,48 @@ export function CompareView({
         })}
       </div>
 
-      {/* Charts */}
       <div className="grid grid-cols-1 gap-5 lg:grid-cols-12">
         <SpotlightCard className="p-6 lg:col-span-7">
-          <h3 className="text-sm font-semibold text-[#1E2428]">
+          <h3 className="text-sm font-semibold text-[var(--ink-primary)]">
             10-Year Net Worth Overlay
           </h3>
-          <p className="mt-0.5 text-xs text-[#4F646F]">
+          <p className="mt-0.5 text-xs text-[var(--ink-secondary)]">
             Wealth divergence across all compared offers
           </p>
 
           <div className="mt-4 h-[290px] w-full">
             <ResponsiveContainer width="100%" height="100%">
               <LineChart data={overlayData} margin={{ top: 10, right: 16, left: 4, bottom: 0 }}>
-                <CartesianGrid stroke="rgba(79,100,111,0.12)" strokeDasharray="3 3" vertical={false} />
+                <CartesianGrid stroke={gridColor} strokeDasharray="3 3" vertical={false} />
                 <XAxis
                   dataKey="year"
-                  tick={{ fill: "#4F646F", fontSize: 11, fontFamily: "var(--font-jetbrains-mono)" }}
-                  axisLine={{ stroke: "rgba(79,100,111,0.2)" }}
+                  tick={{ fill: tickColor, fontSize: 11, fontFamily: "var(--font-jetbrains-mono)" }}
+                  axisLine={{ stroke: axisLineColor }}
                   tickLine={false}
                 />
                 <YAxis
                   tickFormatter={(v: number) => formatCurrency(v, true)}
-                  tick={{ fill: "#4F646F", fontSize: 11, fontFamily: "var(--font-jetbrains-mono)" }}
+                  tick={{ fill: tickColor, fontSize: 11, fontFamily: "var(--font-jetbrains-mono)" }}
                   axisLine={false}
                   tickLine={false}
                   width={64}
                 />
                 <Tooltip
-                  contentStyle={{
-                    backgroundColor: "#F5F4F1",
-                    borderColor: "rgba(79,100,111,0.22)",
-                    borderRadius: "12px",
-                    fontSize: "12px",
-                    color: "#1E2428",
-                  }}
+                  contentStyle={tooltipStyle}
                   formatter={(value: number) => [formatCurrency(value), "Net Worth"]}
                 />
                 <Legend wrapperStyle={{ fontSize: "11px" }} />
-                <ReferenceLine y={0} stroke="rgba(79,100,111,0.35)" strokeDasharray="4 4" />
-                <ReferenceLine x="Yr 4" stroke="rgba(81,23,48,0.4)" strokeDasharray="4 4" />
+                <ReferenceLine y={0} stroke={axisLineColor} strokeDasharray="4 4" />
+                <ReferenceLine x="Yr 4" stroke={isDark ? "#C84B73" : "#511730"} strokeOpacity={0.45} strokeDasharray="4 4" />
                 {results.map((r, idx) => (
                   <Line
                     key={r.offer_id}
                     type="monotone"
                     dataKey={r.offer_id}
                     name={r.short_name}
-                    stroke={offerAccentHex(idx)}
+                    stroke={offerAccentHex(idx, isDark)}
                     strokeWidth={2.5}
-                    dot={{ r: 3, fill: offerAccentHex(idx) }}
+                    dot={{ r: 3, fill: offerAccentHex(idx, isDark) }}
                     activeDot={{ r: 5 }}
                   />
                 ))}
@@ -271,44 +272,35 @@ export function CompareView({
         </SpotlightCard>
 
         <SpotlightCard className="p-6 lg:col-span-5">
-          <h3 className="text-sm font-semibold text-[#1E2428]">
+          <h3 className="text-sm font-semibold text-[var(--ink-primary)]">
             Aid, Hidden Costs &amp; Debt
           </h3>
-          <p className="mt-0.5 text-xs text-[#4F646F]">
+          <p className="mt-0.5 text-xs text-[var(--ink-secondary)]">
             4-year cumulative breakdown per university
           </p>
 
           <div className="mt-4 h-[290px] w-full">
             <ResponsiveContainer width="100%" height="100%">
               <BarChart data={barData} margin={{ top: 10, right: 10, left: 4, bottom: 0 }}>
-                <CartesianGrid stroke="rgba(79,100,111,0.12)" strokeDasharray="3 3" vertical={false} />
+                <CartesianGrid stroke={gridColor} strokeDasharray="3 3" vertical={false} />
                 <XAxis
                   dataKey="name"
-                  tick={{ fill: "#4F646F", fontSize: 11 }}
-                  axisLine={{ stroke: "rgba(79,100,111,0.2)" }}
+                  tick={{ fill: tickColor, fontSize: 11 }}
+                  axisLine={{ stroke: axisLineColor }}
                   tickLine={false}
                 />
                 <YAxis
                   tickFormatter={(v: number) => formatCurrency(v, true)}
-                  tick={{ fill: "#4F646F", fontSize: 11, fontFamily: "var(--font-jetbrains-mono)" }}
+                  tick={{ fill: tickColor, fontSize: 11, fontFamily: "var(--font-jetbrains-mono)" }}
                   axisLine={false}
                   tickLine={false}
                   width={60}
                 />
-                <Tooltip
-                  contentStyle={{
-                    backgroundColor: "#F5F4F1",
-                    borderColor: "rgba(79,100,111,0.22)",
-                    borderRadius: "12px",
-                    fontSize: "12px",
-                    color: "#1E2428",
-                  }}
-                  formatter={(value: number) => formatCurrency(value)}
-                />
+                <Tooltip contentStyle={tooltipStyle} formatter={(value: number) => formatCurrency(value)} />
                 <Legend wrapperStyle={{ fontSize: "11px" }} />
-                <Bar dataKey="Free Aid" fill="#4F646F" radius={[4, 4, 0, 0]} />
-                <Bar dataKey="Hidden Costs" fill="#9E9A93" radius={[4, 4, 0, 0]} />
-                <Bar dataKey="Grad Debt" fill="#511730" radius={[4, 4, 0, 0]} />
+                <Bar dataKey="Free Aid" fill={isDark ? "#6D8591" : "#4F646F"} radius={[4, 4, 0, 0]} />
+                <Bar dataKey="Hidden Costs" fill={isDark ? "#D3D0CB" : "#9E9A93"} radius={[4, 4, 0, 0]} />
+                <Bar dataKey="Grad Debt" fill={isDark ? "#9E2B53" : "#511730"} radius={[4, 4, 0, 0]} />
               </BarChart>
             </ResponsiveContainer>
           </div>

@@ -15,14 +15,14 @@ interface SpotlightCardProps {
   delay?: number;
 }
 
-const TONE_GLOW: Record<SpotlightTone, string> = {
-  neutral: "rgba(79, 100, 111, 0.055)",
-  slate: "rgba(79, 100, 111, 0.09)",
-  emerald: "rgba(79, 100, 111, 0.09)",
-  stone: "rgba(135, 124, 112, 0.09)",
-  amber: "rgba(135, 124, 112, 0.09)",
-  crimson: "rgba(81, 23, 48, 0.075)",
-  rose: "rgba(81, 23, 48, 0.075)",
+const TONE_VAR: Record<SpotlightTone, string> = {
+  neutral: "var(--spotlight-neutral)",
+  slate: "var(--spotlight-slate)",
+  emerald: "var(--spotlight-slate)",
+  stone: "var(--spotlight-stone)",
+  amber: "var(--spotlight-stone)",
+  crimson: "var(--spotlight-crimson)",
+  rose: "var(--spotlight-crimson)",
 };
 
 export function SpotlightCard({
@@ -56,20 +56,19 @@ export function SpotlightCard({
       onMouseEnter={() => setHovered(true)}
       onMouseLeave={() => setHovered(false)}
       onClick={onClick}
+      style={{ boxShadow: "var(--card-shadow)" }}
       className={cn(
-        "relative overflow-hidden rounded-2xl bg-[#F5F4F1] border border-[#4F646F]/[0.15] transition-colors duration-200",
-        "shadow-[0_1px_2px_rgba(30,36,40,0.04)]",
-        interactive && "cursor-pointer hover:border-[#4F646F]/35",
+        "relative overflow-hidden rounded-2xl bg-[var(--bg-surface)] border border-[var(--border-subtle)] transition-colors duration-200",
+        interactive && "cursor-pointer hover:border-[var(--border-strong)]",
         className
       )}
     >
-      {/* Subtle architectural mouse-following sheen */}
       <div
         aria-hidden="true"
         className="pointer-events-none absolute -inset-px rounded-2xl transition-opacity duration-300"
         style={{
           opacity: hovered ? 1 : 0,
-          background: `radial-gradient(380px circle at ${coords.x}px ${coords.y}px, ${TONE_GLOW[tone]}, transparent 65%)`,
+          background: `radial-gradient(380px circle at ${coords.x}px ${coords.y}px, ${TONE_VAR[tone]}, transparent 65%)`,
         }}
       />
       <div className="relative z-10 h-full">{children}</div>

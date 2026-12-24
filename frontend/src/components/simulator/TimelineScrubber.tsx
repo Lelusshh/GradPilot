@@ -3,6 +3,7 @@
 import React from "react";
 import { motion } from "framer-motion";
 import { Award, CheckCircle2, Flag, GraduationCap, TrendingUp } from "lucide-react";
+import { useTheme } from "@/components/theme/ThemeProvider";
 import { AnimatedNumber } from "@/components/ui/AnimatedNumber";
 import type { SimulationResult } from "@/lib/types";
 import { cn, SPRING_CONFIG } from "@/lib/utils";
@@ -18,6 +19,7 @@ export function TimelineScrubber({
   selectedYear,
   onSelectYear,
 }: TimelineScrubberProps) {
+  const { isDark } = useTheme();
   const activePoint =
     result.trajectory.find((pt) => pt.year_index === selectedYear) ?? result.trajectory[3];
 
@@ -29,10 +31,15 @@ export function TimelineScrubber({
     return Award;
   };
 
+  const fillHex = isDark ? "#6D8591" : "#4F646F";
+  const trackHex = isDark ? "#34322F" : "#D3D0CB";
+
   return (
-    <div className="space-y-4 rounded-xl border border-[#4F646F]/12 bg-[#EAE8E3]/70 p-4">
+    <div className="space-y-4 rounded-xl border border-[var(--border-subtle)] bg-[var(--bg-inset)] p-4">
       <div className="flex flex-wrap items-center justify-between gap-2">
-        <div className="text-xs font-medium text-[#1E2428]">10-Year Timeline Scrubber</div>
+        <div className="text-xs font-medium text-[var(--ink-primary)]">
+          10-Year Timeline Scrubber
+        </div>
 
         <div className="flex flex-wrap items-center gap-1.5">
           {result.milestones.map((ms) => {
@@ -40,8 +47,8 @@ export function TimelineScrubber({
             const isHighlighted = ms.year_index === selectedYear;
             const colorClass =
               ms.kind === "graduation"
-                ? "border-[#511730]/25 bg-[#511730]/8 text-[#511730]"
-                : "border-[#4F646F]/25 bg-[#F5F4F1] text-[#2C3A42]";
+                ? "border-[var(--crimson-border)] bg-[var(--crimson-soft)] text-[var(--crimson-text)]"
+                : "border-[var(--slate-border)] bg-[var(--bg-surface)] text-[var(--slate-text)]";
 
             return (
               <button
@@ -52,7 +59,7 @@ export function TimelineScrubber({
                 className={cn(
                   "inline-flex items-center gap-1 rounded-full border px-2.5 py-0.5 text-[10px] font-medium transition-all",
                   colorClass,
-                  isHighlighted && "border-[#511730] bg-[#511730] text-[#F5F4F1]"
+                  isHighlighted && "border-[var(--crimson-border)] bg-[var(--crimson-fill)] text-[var(--on-crimson)]"
                 )}
               >
                 <Icon className="h-3 w-3" />
@@ -79,15 +86,15 @@ export function TimelineScrubber({
                 className={cn(
                   "relative flex flex-col items-center rounded-lg border px-1.5 py-2 text-center transition-colors",
                   active
-                    ? "border-[#511730]/40 text-[#F5F4F1]"
-                    : "border-[#4F646F]/12 bg-[#F5F4F1] text-[#4F646F] hover:border-[#4F646F]/35 hover:text-[#1E2428]"
+                    ? "border-[var(--crimson-border)] text-[var(--on-crimson)]"
+                    : "border-[var(--border-subtle)] bg-[var(--bg-surface)] text-[var(--ink-secondary)] hover:border-[var(--border-strong)] hover:text-[var(--ink-primary)]"
                 )}
               >
                 {active && (
                   <motion.span
                     layoutId="timelineActiveYear"
                     transition={SPRING_CONFIG}
-                    className="absolute inset-0 rounded-lg bg-[#511730]"
+                    className="absolute inset-0 rounded-lg bg-[var(--crimson-fill)]"
                   />
                 )}
                 <span className="relative z-10 text-[11px] font-semibold tabular-nums-mono">
@@ -96,7 +103,7 @@ export function TimelineScrubber({
                 <span
                   className={cn(
                     "relative z-10 text-[10px] tabular-nums-mono",
-                    active ? "text-[#D3D0CB]" : "text-[#73828A]"
+                    active ? "text-[#D3D0CB]/80" : "text-[var(--ink-subtle)]"
                   )}
                 >
                   {pt.calendar_year}
@@ -106,13 +113,13 @@ export function TimelineScrubber({
                     "relative z-10 mt-1 h-1.5 w-1.5 rounded-full",
                     hasMilestone
                       ? active
-                        ? "bg-[#F5F4F1]"
+                        ? "bg-[#D3D0CB]"
                         : pt.year_index === 4
-                        ? "bg-[#511730]"
-                        : "bg-[#4F646F]"
+                        ? "bg-[var(--crimson-text)]"
+                        : "bg-[var(--slate-text)]"
                       : active
-                      ? "bg-[#F5F4F1]/25"
-                      : "bg-[#D3D0CB]"
+                      ? "bg-[#D3D0CB]/25"
+                      : "bg-[var(--bg-track)]"
                   )}
                 />
               </button>
@@ -130,29 +137,29 @@ export function TimelineScrubber({
           onChange={(e) => onSelectYear(parseInt(e.target.value, 10))}
           className="fintech-slider"
           style={{
-            background: `linear-gradient(to right, #4F646F 0%, #4F646F ${((selectedYear - 1) / 9) * 100}%, #D3D0CB ${((selectedYear - 1) / 9) * 100}%, #D3D0CB 100%)`,
+            background: `linear-gradient(to right, ${fillHex} 0%, ${fillHex} ${((selectedYear - 1) / 9) * 100}%, ${trackHex} ${((selectedYear - 1) / 9) * 100}%, ${trackHex} 100%)`,
           }}
         />
       </div>
 
       {/* Year Snapshot */}
       {activePoint && (
-        <div className="grid grid-cols-2 gap-3 border-t border-[#4F646F]/12 pt-3 sm:grid-cols-4">
+        <div className="grid grid-cols-2 gap-3 border-t border-[var(--border-subtle)] pt-3 sm:grid-cols-4">
           <div>
-            <div className="text-[10px] uppercase tracking-wider text-[#73828A]">
+            <div className="text-[10px] uppercase tracking-wider text-[var(--ink-subtle)]">
               {activePoint.label}
             </div>
-            <div className="mt-0.5 text-sm font-semibold text-[#1E2428] tabular-nums-mono">
+            <div className="mt-0.5 text-sm font-semibold text-[var(--ink-primary)] tabular-nums-mono">
               {activePoint.calendar_year}
             </div>
           </div>
 
           <div>
-            <div className="text-[10px] uppercase tracking-wider text-[#73828A]">Net Worth</div>
+            <div className="text-[10px] uppercase tracking-wider text-[var(--ink-subtle)]">Net Worth</div>
             <div
               className={cn(
                 "mt-0.5 text-sm font-semibold",
-                activePoint.cumulative_net_worth >= 0 ? "text-[#4F646F]" : "text-[#511730]"
+                activePoint.cumulative_net_worth >= 0 ? "text-[var(--slate-text)]" : "text-[var(--crimson-text)]"
               )}
             >
               <AnimatedNumber value={activePoint.cumulative_net_worth} kind="currency" />
@@ -160,17 +167,17 @@ export function TimelineScrubber({
           </div>
 
           <div>
-            <div className="text-[10px] uppercase tracking-wider text-[#73828A]">Remaining Debt</div>
-            <div className="mt-0.5 text-sm font-semibold text-[#511730]">
+            <div className="text-[10px] uppercase tracking-wider text-[var(--ink-subtle)]">Remaining Debt</div>
+            <div className="mt-0.5 text-sm font-semibold text-[var(--crimson-text)]">
               <AnimatedNumber value={activePoint.cumulative_debt} kind="currency" />
             </div>
           </div>
 
           <div>
-            <div className="text-[10px] uppercase tracking-wider text-[#73828A]">
+            <div className="text-[10px] uppercase tracking-wider text-[var(--ink-subtle)]">
               {activePoint.phase === "post_grad" ? "Gross Salary" : "Annual Outlay"}
             </div>
-            <div className="mt-0.5 text-sm font-semibold text-[#1E2428]">
+            <div className="mt-0.5 text-sm font-semibold text-[var(--ink-primary)]">
               <AnimatedNumber
                 value={
                   activePoint.phase === "post_grad"

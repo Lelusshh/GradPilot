@@ -162,7 +162,7 @@ export default function GradPilotWorkspacePage() {
   };
 
   return (
-    <div className="min-h-screen bg-editorial-canvas text-[#1E2428]">
+    <div className="min-h-screen bg-editorial-canvas text-[var(--ink-primary)]">
       <TopNav
         activeTab={activeTab}
         onSelectTab={handleSelectTab}
@@ -181,7 +181,7 @@ export default function GradPilotWorkspacePage() {
             animate={{ opacity: 1, y: 0 }}
             exit={{ opacity: 0, y: 10 }}
             transition={SPRING_CONFIG}
-            className="fixed bottom-5 right-5 z-50 max-w-sm rounded-xl border border-[#511730]/20 bg-[#511730] px-4 py-2.5 text-xs font-medium text-[#F5F4F1] shadow-lg"
+            className="fixed bottom-5 right-5 z-50 max-w-sm rounded-xl border border-[var(--crimson-border)] bg-[var(--crimson-fill)] px-4 py-2.5 text-xs font-medium text-[var(--on-crimson)] shadow-lg"
           >
             {toast}
           </motion.div>
@@ -267,10 +267,10 @@ export default function GradPilotWorkspacePage() {
         </AnimatePresence>
       </main>
 
-      <footer className="mt-14 border-t border-[#4F646F]/15 py-5">
-        <div className="mx-auto flex max-w-[1360px] flex-col items-center justify-between gap-2 px-4 text-[11px] text-[#4F646F] sm:flex-row sm:px-6">
+      <footer className="mt-14 border-t border-[var(--border-subtle)] py-5">
+        <div className="mx-auto flex max-w-[1360px] flex-col items-center justify-between gap-2 px-4 text-[11px] text-[var(--ink-secondary)] sm:flex-row sm:px-6">
           <span>GradPilot · Cosmo Hacks 2026</span>
-          <span className="tabular-nums-mono text-[#73828A]">
+          <span className="tabular-nums-mono text-[var(--ink-subtle)]">
             Dust Grey · Crimson Violet · Blue Slate
           </span>
         </div>

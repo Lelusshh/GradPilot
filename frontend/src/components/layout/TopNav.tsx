@@ -1,16 +1,19 @@
 "use client";
 
 import React from "react";
-import { motion } from "framer-motion";
+import { AnimatePresence, motion } from "framer-motion";
 import {
   Activity,
   GitCompareArrows,
+  Moon,
   RotateCcw,
   ScanSearch,
   ShieldAlert,
   Sliders,
   Sparkles,
+  Sun,
 } from "lucide-react";
+import { useTheme } from "@/components/theme/ThemeProvider";
 import type { WorkspaceTab } from "@/lib/types";
 import { cn, SPRING_CONFIG } from "@/lib/utils";
 
@@ -33,6 +36,8 @@ export function TopNav({
   backendOnline,
   isLoadingDemo = false,
 }: TopNavProps) {
+  const { isDark, toggleTheme } = useTheme();
+
   const tabs: { id: WorkspaceTab; label: string; icon: React.ComponentType<{ className?: string }> }[] = [
     { id: "simulator", label: "Simulator", icon: Activity },
     { id: "compare", label: `Compare (${Math.max(3, offerCount)})`, icon: GitCompareArrows },
@@ -42,7 +47,10 @@ export function TopNav({
   ];
 
   return (
-    <header className="sticky top-0 z-40 border-b border-[#4F646F]/15 bg-[#E5E3DE]/90 backdrop-blur-md">
+    <header
+      style={{ backgroundColor: "var(--bg-header)" }}
+      className="sticky top-0 z-40 border-b border-[var(--border-subtle)] backdrop-blur-md"
+    >
       <div className="mx-auto flex max-w-[1360px] flex-wrap items-center justify-between gap-3 px-4 py-3 sm:px-6">
         {/* Minimal Brand Wordmark */}
         <button
@@ -50,7 +58,7 @@ export function TopNav({
           onClick={() => onSelectTab("simulator")}
           className="group flex items-center gap-2.5 text-left focus:outline-none"
         >
-          <div className="flex h-8 w-8 items-center justify-center rounded-lg bg-[#511730] text-[#F5F4F1] transition-transform duration-200 group-hover:scale-[1.03]">
+          <div className="flex h-8 w-8 items-center justify-center rounded-lg border border-[var(--crimson-border)] bg-[var(--crimson-fill)] text-[var(--on-crimson)] transition-transform duration-200 group-hover:scale-[1.03]">
             <svg width="17" height="17" viewBox="0 0 24 24" fill="none" aria-hidden="true">
               <path
                 d="M3 17L9 11L13 14.5L21 6"
@@ -68,13 +76,15 @@ export function TopNav({
               />
             </svg>
           </div>
-          <span className="text-sm font-semibold tracking-tight text-[#1E2428]">GradPilot</span>
+          <span className="text-sm font-semibold tracking-tight text-[var(--ink-primary)]">
+            GradPilot
+          </span>
         </button>
 
         {/* Framer Motion layoutId Segmented Navigation */}
         <nav
           aria-label="Workspace navigation"
-          className="order-3 flex w-full items-center gap-0.5 overflow-x-auto rounded-xl border border-[#4F646F]/15 bg-[#D3D0CB]/80 p-1 lg:order-2 lg:w-auto"
+          className="order-3 flex w-full items-center gap-0.5 overflow-x-auto rounded-xl border border-[var(--border-subtle)] bg-[var(--bg-track)] p-1 lg:order-2 lg:w-auto"
         >
           {tabs.map((tab) => {
             const Icon = tab.icon;
@@ -86,20 +96,33 @@ export function TopNav({
                 onClick={() => onSelectTab(tab.id)}
                 className={cn(
                   "relative flex shrink-0 items-center gap-1.5 rounded-lg px-3 py-1.5 text-xs font-medium transition-colors",
-                  active ? "text-[#1E2428]" : "text-[#4F646F] hover:text-[#1E2428]"
+                  active
+                    ? isDark
+                      ? "text-[#D3D0CB]"
+                      : "text-[#1E2428]"
+                    : "text-[var(--ink-secondary)] hover:text-[var(--ink-primary)]"
                 )}
               >
                 {active && (
                   <motion.span
                     layoutId="activeWorkspaceTab"
                     transition={SPRING_CONFIG}
-                    className="absolute inset-0 rounded-lg bg-[#F5F4F1] shadow-[0_1px_2px_rgba(30,36,40,0.08)]"
+                    className={cn(
+                      "absolute inset-0 rounded-lg shadow-sm",
+                      isDark
+                        ? "border border-[var(--crimson-border)] bg-[#511730]"
+                        : "bg-[#F5F4F1]"
+                    )}
                   />
                 )}
                 <Icon
                   className={cn(
                     "relative z-10 h-3.5 w-3.5",
-                    active ? "text-[#511730]" : "text-[#4F646F]"
+                    active
+                      ? isDark
+                        ? "text-[#D3D0CB]"
+                        : "text-[#511730]"
+                      : "text-[var(--ink-secondary)]"
                   )}
                 />
                 <span className="relative z-10 whitespace-nowrap">{tab.label}</span>
@@ -108,20 +131,55 @@ export function TopNav({
           })}
         </nav>
 
-        {/* Minimal Status Dot + Primary Action */}
-        <div className="order-2 flex items-center gap-3 lg:order-3">
+        {/* Right Controls: Live Indicator + Theme Toggle + Demo CTA */}
+        <div className="order-2 flex items-center gap-2.5 lg:order-3">
           <div
             title={backendOnline ? "FastAPI Backend Connected" : "Local 60fps Engine Active"}
-            className="hidden items-center gap-1.5 text-[11px] text-[#4F646F] xl:flex"
+            className="hidden items-center gap-1.5 text-[11px] text-[var(--ink-secondary)] xl:flex"
           >
             <span
               className={cn(
                 "h-1.5 w-1.5 rounded-full",
-                backendOnline ? "bg-[#4F646F]" : "bg-[#511730]"
+                backendOnline ? "bg-[var(--slate-fill)]" : "bg-[var(--crimson-text)]"
               )}
             />
             <span>{backendOnline ? "API Live" : "Local"}</span>
           </div>
+
+          {/* Animated Light / Dark Switch */}
+          <motion.button
+            type="button"
+            whileTap={{ scale: 0.94 }}
+            transition={SPRING_CONFIG}
+            onClick={toggleTheme}
+            aria-label={isDark ? "Switch to light theme" : "Switch to dark theme"}
+            title={isDark ? "Light theme" : "Dark theme (Dust Grey & Crimson)"}
+            className="relative flex h-8 w-8 items-center justify-center rounded-xl border border-[var(--border-subtle)] bg-[var(--bg-surface)] text-[var(--ink-primary)] transition-colors hover:border-[var(--crimson-border)] hover:text-[var(--crimson-text)]"
+          >
+            <AnimatePresence mode="wait" initial={false}>
+              {isDark ? (
+                <motion.span
+                  key="sun"
+                  initial={{ rotate: -60, opacity: 0, scale: 0.7 }}
+                  animate={{ rotate: 0, opacity: 1, scale: 1 }}
+                  exit={{ rotate: 60, opacity: 0, scale: 0.7 }}
+                  transition={{ duration: 0.2 }}
+                >
+                  <Sun className="h-3.5 w-3.5 text-[#D3D0CB]" />
+                </motion.span>
+              ) : (
+                <motion.span
+                  key="moon"
+                  initial={{ rotate: 60, opacity: 0, scale: 0.7 }}
+                  animate={{ rotate: 0, opacity: 1, scale: 1 }}
+                  exit={{ rotate: -60, opacity: 0, scale: 0.7 }}
+                  transition={{ duration: 0.2 }}
+                >
+                  <Moon className="h-3.5 w-3.5 text-[#511730]" />
+                </motion.span>
+              )}
+            </AnimatePresence>
+          </motion.button>
 
           <motion.button
             type="button"
@@ -133,8 +191,8 @@ export function TopNav({
             className={cn(
               "inline-flex items-center gap-1.5 rounded-xl px-3.5 py-2 text-xs font-medium transition-colors",
               demoLaunched
-                ? "border border-[#4F646F]/25 bg-[#F5F4F1] text-[#1E2428] hover:border-[#511730]/40 hover:text-[#511730]"
-                : "bg-[#511730] text-[#F5F4F1] hover:bg-[#66203E]"
+                ? "border border-[var(--border-subtle)] bg-[var(--bg-surface)] text-[var(--ink-primary)] hover:border-[var(--crimson-border)] hover:text-[var(--crimson-text)]"
+                : "border border-[var(--crimson-border)] bg-[var(--crimson-fill)] text-[var(--on-crimson)] hover:bg-[var(--crimson-hover)]"
             )}
           >
             {demoLaunched ? (

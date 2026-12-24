@@ -146,18 +146,17 @@ export function XRayView({ onAddOfferToSimulator, geminiMode }: XRayViewProps) {
     <div className="space-y-5">
       <div className="flex flex-wrap items-baseline justify-between gap-2">
         <div>
-          <h2 className="text-lg font-semibold text-[#1E2428]">Award Letter X-Ray</h2>
-          <p className="text-xs text-[#4F646F]">
+          <h2 className="text-lg font-semibold text-[var(--ink-primary)]">Award Letter X-Ray</h2>
+          <p className="text-xs text-[var(--ink-secondary)]">
             Separate true grants from disguised loans in any financial aid offer
           </p>
         </div>
-        <span className="text-[11px] text-[#4F646F]">
+        <span className="text-[11px] text-[var(--ink-secondary)]">
           {geminiMode === "gemini_vision" ? "Gemini Vision Live" : "Gemini Vision · Offline Ready"}
         </span>
       </div>
 
       <div className="grid grid-cols-1 gap-5 lg:grid-cols-12">
-        {/* Left: Upload + 2 Sample Letters */}
         <div className="space-y-4 lg:col-span-5">
           <SpotlightCard className="p-5">
             <div
@@ -171,8 +170,8 @@ export function XRayView({ onAddOfferToSimulator, geminiMode }: XRayViewProps) {
               className={cn(
                 "flex cursor-pointer flex-col items-center justify-center rounded-xl border border-dashed px-5 py-8 text-center transition-colors",
                 dragActive
-                  ? "border-[#511730] bg-[#511730]/[0.06]"
-                  : "border-[#4F646F]/30 bg-[#EAE8E3]/60 hover:border-[#511730]/60"
+                  ? "border-[var(--crimson-border)] bg-[var(--crimson-soft)]"
+                  : "border-[var(--border-strong)] bg-[var(--bg-inset)] hover:border-[var(--crimson-border)]"
               )}
             >
               <input
@@ -185,16 +184,16 @@ export function XRayView({ onAddOfferToSimulator, geminiMode }: XRayViewProps) {
                   if (file) void runFileUploadScan(file);
                 }}
               />
-              <UploadCloud className="h-6 w-6 text-[#4F646F]" />
-              <div className="mt-2.5 text-sm font-medium text-[#1E2428]">
+              <UploadCloud className="h-6 w-6 text-[var(--ink-secondary)]" />
+              <div className="mt-2.5 text-sm font-medium text-[var(--ink-primary)]">
                 Drop Award Letter Here
               </div>
-              <p className="mt-1 text-xs text-[#73828A]">PNG, JPG, PDF, or TXT · Max 12MB</p>
+              <p className="mt-1 text-xs text-[var(--ink-subtle)]">PNG, JPG, PDF, or TXT · Max 12MB</p>
             </div>
           </SpotlightCard>
 
           <div className="space-y-3">
-            <div className="text-[11px] font-medium uppercase tracking-wider text-[#4F646F]">
+            <div className="text-[11px] font-medium uppercase tracking-wider text-[var(--ink-secondary)]">
               Sample Letters
             </div>
 
@@ -207,14 +206,14 @@ export function XRayView({ onAddOfferToSimulator, geminiMode }: XRayViewProps) {
                 className="p-4"
               >
                 <div className="flex items-start gap-2.5">
-                  <FileText className="mt-0.5 h-4 w-4 shrink-0 text-[#511730]" />
+                  <FileText className="mt-0.5 h-4 w-4 shrink-0 text-[var(--crimson-text)]" />
                   <div className="min-w-0">
-                    <div className="text-xs font-semibold text-[#1E2428]">{sample.title}</div>
-                    <div className="mt-0.5 text-[11px] text-[#4F646F]">{sample.subtitle}</div>
+                    <div className="text-xs font-semibold text-[var(--ink-primary)]">{sample.title}</div>
+                    <div className="mt-0.5 text-[11px] text-[var(--ink-secondary)]">{sample.subtitle}</div>
                   </div>
                 </div>
 
-                <div className="mt-3 rounded-lg border border-[#4F646F]/12 bg-[#EAE8E3]/70 p-2.5 font-mono text-[10px] leading-relaxed text-[#4F646F]">
+                <div className="mt-3 rounded-lg border border-[var(--border-subtle)] bg-[var(--bg-inset)] p-2.5 font-mono text-[10px] leading-relaxed text-[var(--ink-secondary)]">
                   {sample.preview_lines.slice(0, 3).map((line, idx) => (
                     <div key={idx} className="truncate">
                       {line}
@@ -223,8 +222,8 @@ export function XRayView({ onAddOfferToSimulator, geminiMode }: XRayViewProps) {
                 </div>
 
                 <div className="mt-3 flex items-center justify-between gap-2">
-                  <span className="text-[11px] text-[#511730]">{sample.trap_teaser}</span>
-                  <span className="shrink-0 text-[11px] font-semibold text-[#1E2428]">
+                  <span className="text-[11px] text-[var(--crimson-text)]">{sample.trap_teaser}</span>
+                  <span className="shrink-0 text-[11px] font-semibold text-[var(--ink-primary)]">
                     Scan →
                   </span>
                 </div>
@@ -233,7 +232,6 @@ export function XRayView({ onAddOfferToSimulator, geminiMode }: XRayViewProps) {
           </div>
         </div>
 
-        {/* Right: Scanner OR Forensic Report */}
         <div className="lg:col-span-7">
           <AnimatePresence mode="wait">
             {isScanning ? (
@@ -247,20 +245,20 @@ export function XRayView({ onAddOfferToSimulator, geminiMode }: XRayViewProps) {
                 <SpotlightCard className="p-6">
                   <div className="flex items-center justify-between">
                     <div>
-                      <div className="text-sm font-semibold text-[#1E2428]">
+                      <div className="text-sm font-semibold text-[var(--ink-primary)]">
                         Auditing Award Letter
                       </div>
-                      <div className="text-xs text-[#4F646F]">{scanLabel}</div>
+                      <div className="text-xs text-[var(--ink-secondary)]">{scanLabel}</div>
                     </div>
-                    <span className="rounded-full bg-[#511730]/10 px-2.5 py-0.5 text-[10px] font-mono font-semibold text-[#511730]">
+                    <span className="rounded-full border border-[var(--crimson-border)] bg-[var(--crimson-soft)] px-2.5 py-0.5 text-[10px] font-mono font-semibold text-[var(--crimson-text)]">
                       SCANNING
                     </span>
                   </div>
 
                   {/* Crimson Laser Scan Viewport */}
-                  <div className="relative mt-5 h-[250px] overflow-hidden rounded-xl border border-[#4F646F]/18 bg-[#EAE8E3] p-5">
-                    <div className="animate-scan-laser pointer-events-none absolute left-0 right-0 z-20 h-0.5 bg-gradient-to-r from-transparent via-[#511730] to-transparent shadow-[0_0_16px_3px_rgba(81,23,48,0.45)]" />
-                    <div className="animate-scan-laser pointer-events-none absolute left-0 right-0 z-10 h-12 -translate-y-6 bg-gradient-to-b from-transparent via-[#511730]/10 to-transparent" />
+                  <div className="relative mt-5 h-[250px] overflow-hidden rounded-xl border border-[var(--border-subtle)] bg-[var(--bg-inset)] p-5">
+                    <div className="animate-scan-laser pointer-events-none absolute left-0 right-0 z-20 h-0.5 bg-gradient-to-r from-transparent via-[#B83B64] to-transparent shadow-[0_0_18px_3px_rgba(184,59,100,0.6)]" />
+                    <div className="animate-scan-laser pointer-events-none absolute left-0 right-0 z-10 h-12 -translate-y-6 bg-gradient-to-b from-transparent via-[#511730]/20 to-transparent" />
 
                     <div className="space-y-3">
                       <SkeletonBlock className="h-5 w-2/3" />
@@ -289,16 +287,16 @@ export function XRayView({ onAddOfferToSimulator, geminiMode }: XRayViewProps) {
                   <div className="flex flex-col gap-4 sm:flex-row sm:items-start sm:justify-between">
                     <div className="space-y-1.5">
                       <div className="flex flex-wrap items-center gap-2 text-[11px]">
-                        <span className="rounded-full border border-[#511730]/25 bg-[#511730]/10 px-2.5 py-0.5 font-semibold text-[#511730]">
+                        <span className="rounded-full border border-[var(--crimson-border)] bg-[var(--crimson-soft)] px-2.5 py-0.5 font-semibold text-[var(--crimson-text)]">
                           Clarity Grade {result.clarity_grade} ({result.clarity_score}/100)
                         </span>
-                        <span className="text-[#73828A]">{result.academic_year}</span>
+                        <span className="text-[var(--ink-subtle)]">{result.academic_year}</span>
                       </div>
 
-                      <h3 className="text-lg font-semibold text-[#1E2428]">
+                      <h3 className="text-lg font-semibold text-[var(--ink-primary)]">
                         {result.university_name}
                       </h3>
-                      <p className="text-xs font-medium leading-relaxed text-[#511730]">
+                      <p className="text-xs font-medium leading-relaxed text-[var(--crimson-text)]">
                         {result.headline_alert}
                       </p>
                     </div>
@@ -311,10 +309,10 @@ export function XRayView({ onAddOfferToSimulator, geminiMode }: XRayViewProps) {
                       disabled={adding || addedToSim}
                       onClick={() => void handleAddOffer()}
                       className={cn(
-                        "inline-flex shrink-0 items-center justify-center gap-1.5 rounded-xl px-4 py-2.5 text-xs font-medium transition-colors",
+                        "inline-flex shrink-0 items-center justify-center gap-1.5 rounded-xl border px-4 py-2.5 text-xs font-medium transition-colors",
                         addedToSim
-                          ? "border border-[#4F646F]/25 bg-[#4F646F]/12 text-[#2C3A42]"
-                          : "bg-[#511730] text-[#F5F4F1] hover:bg-[#66203E]"
+                          ? "border-[var(--slate-border)] bg-[var(--slate-soft)] text-[var(--slate-text)]"
+                          : "border-[var(--crimson-border)] bg-[var(--crimson-fill)] text-[var(--on-crimson)] hover:bg-[var(--crimson-hover)]"
                       )}
                     >
                       {addedToSim ? (
@@ -330,56 +328,53 @@ export function XRayView({ onAddOfferToSimulator, geminiMode }: XRayViewProps) {
                     </motion.button>
                   </div>
 
-                  {/* 4 Clean Buckets */}
                   <div className="mt-5 grid grid-cols-2 gap-3 sm:grid-cols-4">
-                    <div className="rounded-xl border border-[#4F646F]/20 bg-[#4F646F]/[0.07] p-3">
-                      <div className="text-[11px] text-[#4F646F]">Free Money</div>
-                      <div className="mt-1 text-lg font-semibold text-[#2C3A42]">
+                    <div className="rounded-xl border border-[var(--slate-border)] bg-[var(--slate-soft)] p-3">
+                      <div className="text-[11px] text-[var(--slate-text)]">Free Money</div>
+                      <div className="mt-1 text-lg font-semibold text-[var(--slate-text)]">
                         <AnimatedNumber value={result.free_money_total} kind="currency" />
                       </div>
                     </div>
 
-                    <div className="rounded-xl border border-[#4F646F]/15 bg-[#EAE8E3] p-3">
-                      <div className="text-[11px] text-[#4F646F]">Work-Study</div>
-                      <div className="mt-1 text-lg font-semibold text-[#1E2428]">
+                    <div className="rounded-xl border border-[var(--border-subtle)] bg-[var(--bg-inset)] p-3">
+                      <div className="text-[11px] text-[var(--ink-secondary)]">Work-Study</div>
+                      <div className="mt-1 text-lg font-semibold text-[var(--ink-primary)]">
                         <AnimatedNumber value={result.work_study_total} kind="currency" />
                       </div>
                     </div>
 
-                    <div className="rounded-xl border border-[#511730]/25 bg-[#511730]/[0.07] p-3">
-                      <div className="text-[11px] text-[#511730]">Disguised Debt</div>
-                      <div className="mt-1 text-lg font-semibold text-[#511730]">
+                    <div className="rounded-xl border border-[var(--crimson-border)] bg-[var(--crimson-soft)] p-3">
+                      <div className="text-[11px] text-[var(--crimson-text)]">Disguised Debt</div>
+                      <div className="mt-1 text-lg font-semibold text-[var(--crimson-text)]">
                         <AnimatedNumber value={result.disguised_debt_total} kind="currency" />
                       </div>
                     </div>
 
-                    <div className="rounded-xl border border-[#4F646F]/15 bg-[#F5F4F1] p-3">
-                      <div className="text-[11px] text-[#4F646F]">Out-of-Pocket</div>
-                      <div className="mt-1 text-lg font-semibold text-[#1E2428]">
+                    <div className="rounded-xl border border-[var(--border-subtle)] bg-[var(--bg-surface)] p-3">
+                      <div className="text-[11px] text-[var(--ink-secondary)]">Out-of-Pocket</div>
+                      <div className="mt-1 text-lg font-semibold text-[var(--ink-primary)]">
                         <AnimatedNumber value={result.true_out_of_pocket} kind="currency" />
                       </div>
                     </div>
                   </div>
 
-                  {/* Reported Aid Split */}
                   <div className="mt-4">
-                    <div className="mb-1.5 flex items-center justify-between text-[11px] text-[#4F646F]">
+                    <div className="mb-1.5 flex items-center justify-between text-[11px] text-[var(--ink-secondary)]">
                       <span>Reported Aid ({formatCurrency(result.reported_aid_total)})</span>
-                      <span className="tabular-nums-mono font-medium text-[#511730]">
+                      <span className="tabular-nums-mono font-medium text-[var(--crimson-text)]">
                         {result.disguised_debt_pct.toFixed(1)}% repayable debt
                       </span>
                     </div>
-                    <div className="flex h-2.5 w-full overflow-hidden rounded-full bg-[#D3D0CB]">
+                    <div className="flex h-2.5 w-full overflow-hidden rounded-full bg-[var(--bg-track)]">
                       <div style={{ width: `${freePct}%` }} className="bg-[#4F646F]" />
-                      <div style={{ width: `${wsPct}%` }} className="bg-[#9E9A93]" />
-                      <div style={{ width: `${debtPct}%` }} className="bg-[#511730]" />
+                      <div style={{ width: `${wsPct}%` }} className="bg-[#D3D0CB]" />
+                      <div style={{ width: `${debtPct}%` }} className="bg-[#511730] dark:bg-[#9E2B53]" />
                     </div>
                   </div>
                 </SpotlightCard>
 
-                {/* Alerts */}
                 <SpotlightCard className="p-5">
-                  <h4 className="text-[11px] font-medium uppercase tracking-wider text-[#4F646F]">
+                  <h4 className="text-[11px] font-medium uppercase tracking-wider text-[var(--ink-secondary)]">
                     Detected Fine Print
                   </h4>
                   <div className="mt-3 space-y-2.5">
@@ -397,14 +392,14 @@ export function XRayView({ onAddOfferToSimulator, geminiMode }: XRayViewProps) {
                           className={cn(
                             "flex items-start gap-3 rounded-xl border p-3.5",
                             isCrit
-                              ? "border-[#511730]/25 bg-[#511730]/[0.05] text-[#511730]"
-                              : "border-[#4F646F]/15 bg-[#EAE8E3]/60 text-[#2C3A42]"
+                              ? "border-[var(--crimson-border)] bg-[var(--crimson-soft)] text-[var(--crimson-text)]"
+                              : "border-[var(--border-subtle)] bg-[var(--bg-inset)] text-[var(--ink-primary)]"
                           )}
                         >
                           <Icon className="mt-0.5 h-4 w-4 shrink-0" />
                           <div>
                             <div className="text-xs font-semibold">{alert.title}</div>
-                            <p className="mt-0.5 text-xs text-[#4F646F]">{alert.detail}</p>
+                            <p className="mt-0.5 text-xs text-[var(--ink-secondary)]">{alert.detail}</p>
                           </div>
                         </div>
                       );
@@ -412,21 +407,20 @@ export function XRayView({ onAddOfferToSimulator, geminiMode }: XRayViewProps) {
                   </div>
                 </SpotlightCard>
 
-                {/* Line Items */}
                 <SpotlightCard className="p-5">
-                  <h4 className="text-[11px] font-medium uppercase tracking-wider text-[#4F646F]">
+                  <h4 className="text-[11px] font-medium uppercase tracking-wider text-[var(--ink-secondary)]">
                     Line-Item Breakdown
                   </h4>
-                  <div className="mt-3 divide-y divide-[#4F646F]/10">
+                  <div className="mt-3 divide-y divide-[var(--border-subtle)]">
                     {result.line_items.map((item, idx) => {
                       const badge =
                         item.bucket === "free_money"
-                          ? { label: "Grant", cls: "bg-[#4F646F]/12 text-[#2C3A42]" }
+                          ? { label: "Grant", cls: "bg-[var(--slate-soft)] text-[var(--slate-text)]" }
                           : item.bucket === "work_study"
-                          ? { label: "Work-Study", cls: "bg-[#D3D0CB] text-[#1E2428]" }
+                          ? { label: "Work-Study", cls: "bg-[var(--bg-track)] text-[var(--ink-primary)]" }
                           : item.bucket === "disguised_debt"
-                          ? { label: "Loan", cls: "bg-[#511730]/12 text-[#511730]" }
-                          : { label: "Cost", cls: "bg-[#EAE8E3] text-[#4F646F]" };
+                          ? { label: "Loan", cls: "bg-[var(--crimson-soft)] text-[var(--crimson-text)]" }
+                          : { label: "Cost", cls: "bg-[var(--bg-inset)] text-[var(--ink-secondary)]" };
 
                       return (
                         <div
@@ -435,21 +429,21 @@ export function XRayView({ onAddOfferToSimulator, geminiMode }: XRayViewProps) {
                         >
                           <div className="min-w-0 flex-1">
                             <div className="flex flex-wrap items-center gap-2">
-                              <span className="font-medium text-[#1E2428]">{item.label}</span>
+                              <span className="font-medium text-[var(--ink-primary)]">{item.label}</span>
                               <span className={cn("rounded-full px-2 py-0.5 text-[10px] font-medium", badge.cls)}>
                                 {badge.label}
                               </span>
                               {item.apr && (
-                                <span className="font-mono text-[10px] font-semibold text-[#511730]">
+                                <span className="font-mono text-[10px] font-semibold text-[var(--crimson-text)]">
                                   {item.apr}% APR
                                 </span>
                               )}
                             </div>
                             {item.note && (
-                              <div className="mt-0.5 text-[11px] text-[#73828A]">{item.note}</div>
+                              <div className="mt-0.5 text-[11px] text-[var(--ink-subtle)]">{item.note}</div>
                             )}
                           </div>
-                          <div className="font-semibold tabular-nums-mono text-[#1E2428]">
+                          <div className="font-semibold tabular-nums-mono text-[var(--ink-primary)]">
                             {formatCurrency(item.amount)}
                           </div>
                         </div>
@@ -463,17 +457,17 @@ export function XRayView({ onAddOfferToSimulator, geminiMode }: XRayViewProps) {
                 key="empty"
                 initial={{ opacity: 0 }}
                 animate={{ opacity: 1 }}
-                className="flex h-full min-h-[380px] flex-col items-center justify-center rounded-2xl border border-dashed border-[#4F646F]/25 bg-[#F5F4F1]/60 p-8 text-center"
+                className="flex h-full min-h-[380px] flex-col items-center justify-center rounded-2xl border border-dashed border-[var(--border-strong)] bg-[var(--bg-surface)]/60 p-8 text-center"
               >
-                <ScanSearch className="h-7 w-7 text-[#4F646F]" />
-                <h3 className="mt-3 text-sm font-semibold text-[#1E2428]">
+                <ScanSearch className="h-7 w-7 text-[var(--ink-secondary)]" />
+                <h3 className="mt-3 text-sm font-semibold text-[var(--ink-primary)]">
                   Select a Sample or Upload a Letter
                 </h3>
-                <p className="mt-1 max-w-sm text-xs text-[#4F646F]">
+                <p className="mt-1 max-w-sm text-xs text-[var(--ink-secondary)]">
                   GradPilot extracts every line item, flags Parent PLUS loans disguised as aid, and imports directly into your simulator.
                 </p>
                 {error && (
-                  <div className="mt-4 rounded-xl border border-[#511730]/25 bg-[#511730]/10 px-4 py-2 text-xs text-[#511730]">
+                  <div className="mt-4 rounded-xl border border-[var(--crimson-border)] bg-[var(--crimson-soft)] px-4 py-2 text-xs text-[var(--crimson-text)]">
                     {error}
                   </div>
                 )}

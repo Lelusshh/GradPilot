@@ -8,6 +8,7 @@ import "@fontsource/jetbrains-mono/500.css";
 import "@fontsource/jetbrains-mono/600.css";
 import "@fontsource/jetbrains-mono/700.css";
 import "./globals.css";
+import { ThemeProvider } from "@/components/theme/ThemeProvider";
 
 export const metadata: Metadata = {
   title: "GradPilot — Financial Flight Simulator for College Decisions",
@@ -21,9 +22,9 @@ export default function RootLayout({
   children: React.ReactNode;
 }>) {
   return (
-    <html lang="en">
-      <body className="min-h-screen bg-[#DEDCD7] font-sans text-[#1E2428] antialiased selection:bg-[#511730]/15 selection:text-[#511730]">
-        {children}
+    <html lang="en" suppressHydrationWarning>
+      <body className="min-h-screen bg-[var(--bg-canvas-bottom)] font-sans text-[var(--ink-primary)] antialiased selection:bg-[#511730]/25 selection:text-[var(--crimson-text)]">
+        <ThemeProvider>{children}</ThemeProvider>
       </body>
     </html>
   );

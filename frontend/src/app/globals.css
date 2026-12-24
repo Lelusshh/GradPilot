@@ -6,25 +6,113 @@
   color-scheme: light;
   --font-inter: "Inter", system-ui, -apple-system, BlinkMacSystemFont, "Segoe UI", sans-serif;
   --font-jetbrains-mono: "JetBrains Mono", ui-monospace, SFMono-Regular, Menlo, monospace;
-  --dust-grey: #d3d0cb;
-  --dust-canvas: #dedcd7;
-  --dust-surface: #f5f4f1;
-  --dust-inset: #eae8e3;
-  --crimson-violet: #511730;
-  --blue-slate: #4f646f;
+
+  /* Light Theme — Warm Dust Grey Stone + Crimson Violet + Blue Slate */
+  --bg-canvas-top: #e5e3de;
+  --bg-canvas-bottom: #d3d0cb;
+  --bg-header: rgba(229, 227, 222, 0.9);
+  --bg-surface: #f5f4f1;
+  --bg-surface-hover: #fbfaf8;
+  --bg-inset: #eae8e3;
+  --bg-track: #d3d0cb;
+  --bg-pill-active: #f5f4f1;
+
   --ink-primary: #1e2428;
+  --ink-secondary: #4f646f;
+  --ink-subtle: #73828a;
+
+  --crimson-fill: #511730;
+  --crimson-hover: #66203e;
+  --crimson-text: #511730;
+  --crimson-soft: rgba(81, 23, 48, 0.07);
+  --crimson-border: rgba(81, 23, 48, 0.26);
+  --on-crimson: #f5f4f1;
+
+  --slate-fill: #4f646f;
+  --slate-text: #2c3a42;
+  --slate-soft: rgba(79, 100, 111, 0.11);
+  --slate-border: rgba(79, 100, 111, 0.24);
+  --on-slate: #f5f4f1;
+
+  --border-subtle: rgba(79, 100, 111, 0.15);
+  --border-strong: rgba(79, 100, 111, 0.34);
+
+  --slider-track: #d3d0cb;
+  --slider-thumb-bg: #f5f4f1;
+  --spotlight-neutral: rgba(79, 100, 111, 0.055);
+  --spotlight-slate: rgba(79, 100, 111, 0.09);
+  --spotlight-crimson: rgba(81, 23, 48, 0.08);
+  --spotlight-stone: rgba(135, 124, 112, 0.09);
+  --card-shadow: 0 1px 2px rgba(30, 36, 40, 0.04);
+}
+
+html.dark {
+  color-scheme: dark;
+
+  /* Dark Theme — Warm Charcoal + Dust Grey (#D3D0CB) + Crimson Violet (#511730) + Blue Slate (#4F646F) */
+  --bg-canvas-top: #181716;
+  --bg-canvas-bottom: #121110;
+  --bg-header: rgba(24, 23, 22, 0.88);
+  --bg-surface: #201f1d;
+  --bg-surface-hover: #272523;
+  --bg-inset: #191817;
+  --bg-track: #2b2927;
+  --bg-pill-active: #511730;
+
+  /* Dust Grey (#D3D0CB) as primary crisp foreground ink & architectural dust tone */
+  --ink-primary: #d3d0cb;
+  --ink-secondary: #a29f99;
+  --ink-subtle: #7f7c77;
+
+  /* Crimson Violet (#511730) preserved on fills/CTAs + luminous crimson red for dark legibility */
+  --crimson-fill: #511730;
+  --crimson-hover: #6d2142;
+  --crimson-text: #d6577e;
+  --crimson-soft: rgba(81, 23, 48, 0.42);
+  --crimson-border: rgba(186, 62, 101, 0.45);
+  --on-crimson: #d3d0cb;
+
+  --slate-fill: #4f646f;
+  --slate-text: #94adb9;
+  --slate-soft: rgba(79, 100, 111, 0.24);
+  --slate-border: rgba(148, 173, 185, 0.26);
+  --on-slate: #d3d0cb;
+
+  /* Dust Grey hairline borders */
+  --border-subtle: rgba(211, 208, 203, 0.12);
+  --border-strong: rgba(211, 208, 203, 0.28);
+
+  --slider-track: #34322f;
+  --slider-thumb-bg: #d3d0cb;
+  --spotlight-neutral: rgba(211, 208, 203, 0.06);
+  --spotlight-slate: rgba(79, 100, 111, 0.18);
+  --spotlight-crimson: rgba(81, 23, 48, 0.32);
+  --spotlight-stone: rgba(211, 208, 203, 0.08);
+  --card-shadow: 0 2px 12px rgba(0, 0, 0, 0.35);
 }
 
 html,
 body {
-  background-color: #dedcd7;
-  color: #1e2428;
+  background-color: var(--bg-canvas-bottom);
+  color: var(--ink-primary);
   overflow-x: hidden;
 }
 
-/* Subtle warm editorial canvas — zero noisy grid clutter */
+/* Smooth animated transition across surfaces & ink when toggling light/dark */
+html.theme-transition,
+html.theme-transition *,
+html.theme-transition *::before,
+html.theme-transition *::after {
+  transition:
+    background-color 320ms cubic-bezier(0.22, 1, 0.36, 1),
+    border-color 320ms cubic-bezier(0.22, 1, 0.36, 1),
+    color 320ms cubic-bezier(0.22, 1, 0.36, 1),
+    fill 320ms cubic-bezier(0.22, 1, 0.36, 1),
+    stroke 320ms cubic-bezier(0.22, 1, 0.36, 1) !important;
+}
+
 .bg-editorial-canvas {
-  background: linear-gradient(180deg, #e5e3de 0%, #d3d0cb 100%);
+  background: linear-gradient(180deg, var(--bg-canvas-top) 0%, var(--bg-canvas-bottom) 100%);
 }
 
 .tabular-nums-mono {
@@ -36,9 +124,9 @@ body {
 .skeleton-stone {
   background: linear-gradient(
     90deg,
-    rgba(79, 100, 111, 0.06) 25%,
-    rgba(79, 100, 111, 0.14) 50%,
-    rgba(79, 100, 111, 0.06) 75%
+    rgba(211, 208, 203, 0.08) 25%,
+    rgba(211, 208, 203, 0.18) 50%,
+    rgba(211, 208, 203, 0.08) 75%
   );
   background-size: 200% 100%;
   animation: shimmer 1.8s linear infinite;
@@ -51,7 +139,7 @@ input[type="range"].fintech-slider {
   width: 100%;
   height: 4px;
   border-radius: 9999px;
-  background: #d3d0cb;
+  background: var(--slider-track);
   outline: none;
   cursor: pointer;
 }
@@ -62,30 +150,29 @@ input[type="range"].fintech-slider::-webkit-slider-thumb {
   width: 15px;
   height: 15px;
   border-radius: 9999px;
-  background: #f5f4f1;
-  border: 2px solid #4f646f;
-  box-shadow: 0 1px 4px rgba(30, 36, 40, 0.22);
+  background: var(--slider-thumb-bg);
+  border: 2px solid var(--slate-fill);
+  box-shadow: 0 1px 4px rgba(0, 0, 0, 0.28);
   transition: transform 0.14s ease, border-color 0.14s ease;
 }
 
 input[type="range"].fintech-slider::-webkit-slider-thumb:hover {
   transform: scale(1.12);
-  border-color: #511730;
+  border-color: var(--crimson-text);
 }
 
 input[type="range"].fintech-slider::-moz-range-thumb {
   width: 15px;
   height: 15px;
   border-radius: 9999px;
-  background: #f5f4f1;
-  border: 2px solid #4f646f;
-  box-shadow: 0 1px 4px rgba(30, 36, 40, 0.22);
+  background: var(--slider-thumb-bg);
+  border: 2px solid var(--slate-fill);
+  box-shadow: 0 1px 4px rgba(0, 0, 0, 0.28);
   transition: transform 0.14s ease;
 }
 
-/* Crimson accent slider variant */
 input[type="range"].fintech-slider-crimson::-webkit-slider-thumb {
-  border-color: #511730;
+  border-color: var(--crimson-text);
 }
 
 /* Minimal thin scrollbar */
@@ -94,12 +181,12 @@ input[type="range"].fintech-slider-crimson::-webkit-slider-thumb {
   height: 7px;
 }
 ::-webkit-scrollbar-track {
-  background: #d3d0cb;
+  background: var(--bg-canvas-bottom);
 }
 ::-webkit-scrollbar-thumb {
-  background: #a9a59e;
+  background: var(--slate-fill);
   border-radius: 9999px;
 }
 ::-webkit-scrollbar-thumb:hover {
-  background: #4f646f;
+  background: var(--crimson-fill);
 }

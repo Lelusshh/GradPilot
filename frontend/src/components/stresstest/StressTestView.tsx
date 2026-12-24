@@ -23,6 +23,7 @@ import {
   XAxis,
   YAxis,
 } from "recharts";
+import { useTheme } from "@/components/theme/ThemeProvider";
 import { AnimatedNumber } from "@/components/ui/AnimatedNumber";
 import { SkeletonBlock } from "@/components/ui/SkeletonLoader";
 import { SpotlightCard } from "@/components/ui/SpotlightCard";
@@ -140,6 +141,7 @@ function buildLocalStressFallback(
 }
 
 export function StressTestView({ offers, params }: StressTestViewProps) {
+  const { isDark } = useTheme();
   const [shocks, setShocks] = useState<ShockConfig>({
     lose_merit_year_2: true,
     salary_drop_15: false,
@@ -201,6 +203,9 @@ export function StressTestView({ offers, params }: StressTestViewProps) {
   ];
 
   const activeCount = Object.values(shocks).filter(Boolean).length;
+  const tickColor = isDark ? "#A29F99" : "#4F646F";
+  const gridColor = isDark ? "rgba(211,208,203,0.09)" : "rgba(79,100,111,0.12)";
+  const axisLineColor = isDark ? "rgba(211,208,203,0.16)" : "rgba(79,100,111,0.2)";
 
   const stressChartData = report
     ? Array.from({ length: 10 }, (_, idx) => {
@@ -217,10 +222,10 @@ export function StressTestView({ offers, params }: StressTestViewProps) {
     <div className="space-y-5">
       <div className="flex flex-col gap-3 sm:flex-row sm:items-center sm:justify-between">
         <div>
-          <h2 className="text-lg font-semibold text-[#1E2428]">
+          <h2 className="text-lg font-semibold text-[var(--ink-primary)]">
             Stress-Test &amp; Resilience Engine
           </h2>
-          <p className="text-xs text-[#4F646F]">
+          <p className="text-xs text-[var(--ink-secondary)]">
             Deterministic shock simulations across all compared university offers
           </p>
         </div>
@@ -236,7 +241,7 @@ export function StressTestView({ offers, params }: StressTestViewProps) {
                 fx_drop_12: true,
               })
             }
-            className="inline-flex items-center gap-1.5 rounded-xl bg-[#511730] px-3 py-1.5 text-xs font-medium text-[#F5F4F1] hover:bg-[#66203E]"
+            className="inline-flex items-center gap-1.5 rounded-xl border border-[var(--crimson-border)] bg-[var(--crimson-fill)] px-3 py-1.5 text-xs font-medium text-[var(--on-crimson)] hover:bg-[var(--crimson-hover)]"
           >
             <Zap className="h-3.5 w-3.5" />
             All 4 Shocks
@@ -251,7 +256,7 @@ export function StressTestView({ offers, params }: StressTestViewProps) {
                 fx_drop_12: false,
               })
             }
-            className="inline-flex items-center gap-1.5 rounded-xl border border-[#4F646F]/20 bg-[#F5F4F1] px-3 py-1.5 text-xs font-medium text-[#4F646F] hover:text-[#1E2428]"
+            className="inline-flex items-center gap-1.5 rounded-xl border border-[var(--border-subtle)] bg-[var(--bg-surface)] px-3 py-1.5 text-xs font-medium text-[var(--ink-secondary)] hover:text-[var(--ink-primary)]"
           >
             <RotateCcw className="h-3.5 w-3.5" />
             Reset
@@ -276,23 +281,28 @@ export function StressTestView({ offers, params }: StressTestViewProps) {
               className={cn(
                 "flex flex-col justify-between rounded-2xl border p-4 text-left transition-all",
                 active
-                  ? "border-[#511730] bg-[#511730]/[0.06]"
-                  : "border-[#4F646F]/15 bg-[#F5F4F1] hover:border-[#4F646F]/35"
+                  ? "border-[var(--crimson-border)] bg-[var(--crimson-soft)]"
+                  : "border-[var(--border-subtle)] bg-[var(--bg-surface)] hover:border-[var(--border-strong)]"
               )}
             >
               <div className="flex items-center justify-between gap-2">
-                <Icon className={cn("h-4 w-4", active ? "text-[#511730]" : "text-[#4F646F]")} />
+                <Icon
+                  className={cn(
+                    "h-4 w-4",
+                    active ? "text-[var(--crimson-text)]" : "text-[var(--ink-secondary)]"
+                  )}
+                />
                 <span
                   className={cn(
                     "relative inline-flex h-5 w-9 items-center rounded-full transition-colors",
-                    active ? "bg-[#511730]" : "bg-[#D3D0CB]"
+                    active ? "bg-[var(--crimson-fill)]" : "bg-[var(--bg-track)]"
                   )}
                 >
                   <motion.span
                     layout
                     transition={SPRING_CONFIG}
                     className={cn(
-                      "inline-block h-3.5 w-3.5 rounded-full bg-[#F5F4F1] shadow-sm",
+                      "inline-block h-3.5 w-3.5 rounded-full bg-[#D3D0CB] shadow-sm",
                       active ? "ml-[18px]" : "ml-[3px]"
                     )}
                   />
@@ -300,15 +310,14 @@ export function StressTestView({ offers, params }: StressTestViewProps) {
               </div>
 
               <div className="mt-3">
-                <div className="text-xs font-semibold text-[#1E2428]">{ctrl.title}</div>
-                <p className="mt-0.5 text-[11px] text-[#4F646F]">{ctrl.subtitle}</p>
+                <div className="text-xs font-semibold text-[var(--ink-primary)]">{ctrl.title}</div>
+                <p className="mt-0.5 text-[11px] text-[var(--ink-secondary)]">{ctrl.subtitle}</p>
               </div>
             </motion.button>
           );
         })}
       </div>
 
-      {/* Summary */}
       {!report && loading ? (
         <SkeletonBlock className="h-16 w-full" />
       ) : (
@@ -316,34 +325,38 @@ export function StressTestView({ offers, params }: StressTestViewProps) {
           <SpotlightCard tone={activeCount === 0 ? "slate" : "crimson"} className="p-4">
             <div className="flex items-start gap-3">
               {activeCount === 0 ? (
-                <ShieldCheck className="mt-0.5 h-4 w-4 shrink-0 text-[#4F646F]" />
+                <ShieldCheck className="mt-0.5 h-4 w-4 shrink-0 text-[var(--slate-text)]" />
               ) : (
-                <ShieldAlert className="mt-0.5 h-4 w-4 shrink-0 text-[#511730]" />
+                <ShieldAlert className="mt-0.5 h-4 w-4 shrink-0 text-[var(--crimson-text)]" />
               )}
-              <p className="text-xs text-[#1E2428]">{report.executive_summary}</p>
+              <p className="text-xs text-[var(--ink-primary)]">{report.executive_summary}</p>
             </div>
           </SpotlightCard>
         )
       )}
 
-      {/* Resilience Scorecards */}
       {report && (
         <div className="grid grid-cols-1 gap-4 md:grid-cols-2 xl:grid-cols-3">
           {report.reports.map((item, idx) => {
             const statusStyle =
               item.survival_status === "Safe"
-                ? "border-[#4F646F]/25 bg-[#4F646F]/10 text-[#2C3A42]"
+                ? "border-[var(--slate-border)] bg-[var(--slate-soft)] text-[var(--slate-text)]"
                 : item.survival_status === "Watch"
-                ? "border-[#4F646F]/20 bg-[#D3D0CB]/70 text-[#1E2428]"
-                : "border-[#511730]/30 bg-[#511730]/10 text-[#511730]";
+                ? "border-[var(--border-subtle)] bg-[var(--bg-inset)] text-[var(--ink-primary)]"
+                : "border-[var(--crimson-border)] bg-[var(--crimson-soft)] text-[var(--crimson-text)]";
 
             const ringColor =
               item.stressed_resilience_score >= 68
-                ? "#4F646F"
+                ? isDark
+                  ? "#8FA8B5"
+                  : "#4F646F"
                 : item.stressed_resilience_score >= 50
-                ? "#877C70"
+                ? "#D3D0CB"
+                : isDark
+                ? "#C84B73"
                 : "#511730";
 
+            const ringTrack = isDark ? "#34322F" : "#D3D0CB";
             const circumference = 2 * Math.PI * 26;
             const dashOffset =
               circumference * (1 - item.stressed_resilience_score / 100);
@@ -360,19 +373,18 @@ export function StressTestView({ offers, params }: StressTestViewProps) {
                     <span className={cn("rounded-full border px-2 py-0.5 text-[10px] font-semibold", statusStyle)}>
                       {item.survival_status} · {item.stressed_tier}
                     </span>
-                    <h3 className="mt-2 text-base font-semibold text-[#1E2428]">
+                    <h3 className="mt-2 text-base font-semibold text-[var(--ink-primary)]">
                       {item.short_name}
                     </h3>
                   </div>
 
-                  {/* Minimal Resilience Ring */}
                   <div className="relative flex h-16 w-16 shrink-0 items-center justify-center">
                     <svg className="h-16 w-16 -rotate-90" viewBox="0 0 64 64">
                       <circle
                         cx="32"
                         cy="32"
                         r="26"
-                        stroke="#D3D0CB"
+                        stroke={ringTrack}
                         strokeWidth="4.5"
                         fill="none"
                       />
@@ -394,7 +406,7 @@ export function StressTestView({ offers, params }: StressTestViewProps) {
                         <AnimatedNumber value={item.stressed_resilience_score} kind="integer" />
                       </span>
                       {item.resilience_delta !== 0 && (
-                        <span className="text-[9px] font-mono text-[#511730]">
+                        <span className="text-[9px] font-mono text-[var(--crimson-text)]">
                           {item.resilience_delta > 0 ? `+${item.resilience_delta}` : item.resilience_delta}
                         </span>
                       )}
@@ -402,15 +414,15 @@ export function StressTestView({ offers, params }: StressTestViewProps) {
                   </div>
                 </div>
 
-                <div className="mt-4 space-y-2 border-t border-[#4F646F]/12 pt-3.5 text-xs">
+                <div className="mt-4 space-y-2 border-t border-[var(--border-subtle)] pt-3.5 text-xs">
                   <div className="flex items-center justify-between">
-                    <span className="text-[#4F646F]">Stressed Debt</span>
+                    <span className="text-[var(--ink-secondary)]">Stressed Debt</span>
                     <div className="flex items-center gap-1.5">
-                      <span className="font-semibold text-[#511730]">
+                      <span className="font-semibold text-[var(--crimson-text)]">
                         <AnimatedNumber value={item.stressed_debt_at_grad} kind="currency" />
                       </span>
                       {item.extra_debt > 0 && (
-                        <span className="rounded bg-[#511730]/10 px-1.5 py-0.5 text-[10px] font-mono text-[#511730]">
+                        <span className="rounded bg-[var(--crimson-soft)] px-1.5 py-0.5 text-[10px] font-mono text-[var(--crimson-text)]">
                           +{formatCurrency(item.extra_debt, true)}
                         </span>
                       )}
@@ -418,26 +430,26 @@ export function StressTestView({ offers, params }: StressTestViewProps) {
                   </div>
 
                   <div className="flex items-center justify-between">
-                    <span className="text-[#4F646F]">Monthly Burden</span>
-                    <span className="font-semibold text-[#1E2428]">
+                    <span className="text-[var(--ink-secondary)]">Monthly Burden</span>
+                    <span className="font-semibold text-[var(--ink-primary)]">
                       <AnimatedNumber value={item.stressed_monthly_payment} kind="currency" suffix="/mo" />{" "}
-                      <span className="text-[11px] font-normal text-[#4F646F]">
+                      <span className="text-[11px] font-normal text-[var(--ink-secondary)]">
                         (<AnimatedNumber value={item.stressed_payment_burden_pct} kind="percent" />)
                       </span>
                     </span>
                   </div>
 
                   <div className="flex items-center justify-between">
-                    <span className="text-[#4F646F]">Debt-Free Date</span>
-                    <span className="font-mono text-[#1E2428]">{item.stressed_debt_free_date}</span>
+                    <span className="text-[var(--ink-secondary)]">Debt-Free Date</span>
+                    <span className="font-mono text-[var(--ink-primary)]">{item.stressed_debt_free_date}</span>
                   </div>
 
                   <div className="flex items-center justify-between">
-                    <span className="text-[#4F646F]">Year-10 Net Worth</span>
+                    <span className="text-[var(--ink-secondary)]">Year-10 Net Worth</span>
                     <span
                       className={cn(
                         "font-semibold",
-                        item.stressed_year10_net_worth >= 0 ? "text-[#4F646F]" : "text-[#511730]"
+                        item.stressed_year10_net_worth >= 0 ? "text-[var(--slate-text)]" : "text-[var(--crimson-text)]"
                       )}
                     >
                       <AnimatedNumber value={item.stressed_year10_net_worth} kind="currency" />
@@ -445,10 +457,10 @@ export function StressTestView({ offers, params }: StressTestViewProps) {
                   </div>
                 </div>
 
-                <div className="mt-3.5 space-y-1 border-t border-[#4F646F]/10 pt-3">
+                <div className="mt-3.5 space-y-1 border-t border-[var(--border-subtle)] pt-3">
                   {item.shock_impacts.map((imp, i) => (
-                    <div key={i} className="flex items-start gap-2 text-[11px] text-[#4F646F]">
-                      <span className="mt-1.5 h-1 w-1 shrink-0 rounded-full bg-[#511730]" />
+                    <div key={i} className="flex items-start gap-2 text-[11px] text-[var(--ink-secondary)]">
+                      <span className="mt-1.5 h-1 w-1 shrink-0 rounded-full bg-[var(--crimson-text)]" />
                       <span>{imp}</span>
                     </div>
                   ))}
@@ -459,43 +471,42 @@ export function StressTestView({ offers, params }: StressTestViewProps) {
         </div>
       )}
 
-      {/* Stressed Chart */}
       {report && (
         <SpotlightCard className="p-6">
-          <h3 className="text-sm font-semibold text-[#1E2428]">
+          <h3 className="text-sm font-semibold text-[var(--ink-primary)]">
             Stressed Trajectory (Solid) vs. Baseline (Dashed)
           </h3>
           <div className="mt-4 h-[290px] w-full">
             <ResponsiveContainer width="100%" height="100%">
               <LineChart data={stressChartData} margin={{ top: 10, right: 16, left: 4, bottom: 0 }}>
-                <CartesianGrid stroke="rgba(79,100,111,0.12)" strokeDasharray="3 3" vertical={false} />
+                <CartesianGrid stroke={gridColor} strokeDasharray="3 3" vertical={false} />
                 <XAxis
                   dataKey="year"
-                  tick={{ fill: "#4F646F", fontSize: 11, fontFamily: "var(--font-jetbrains-mono)" }}
-                  axisLine={{ stroke: "rgba(79,100,111,0.2)" }}
+                  tick={{ fill: tickColor, fontSize: 11, fontFamily: "var(--font-jetbrains-mono)" }}
+                  axisLine={{ stroke: axisLineColor }}
                   tickLine={false}
                 />
                 <YAxis
                   tickFormatter={(v: number) => formatCurrency(v, true)}
-                  tick={{ fill: "#4F646F", fontSize: 11, fontFamily: "var(--font-jetbrains-mono)" }}
+                  tick={{ fill: tickColor, fontSize: 11, fontFamily: "var(--font-jetbrains-mono)" }}
                   axisLine={false}
                   tickLine={false}
                   width={64}
                 />
                 <Tooltip
                   contentStyle={{
-                    backgroundColor: "#F5F4F1",
-                    borderColor: "rgba(79,100,111,0.22)",
+                    backgroundColor: isDark ? "#201F1D" : "#F5F4F1",
+                    borderColor: isDark ? "rgba(211,208,203,0.22)" : "rgba(79,100,111,0.22)",
                     borderRadius: "12px",
                     fontSize: "12px",
-                    color: "#1E2428",
+                    color: isDark ? "#D3D0CB" : "#1E2428",
                   }}
                   formatter={(val: number) => formatCurrency(val)}
                 />
                 <Legend wrapperStyle={{ fontSize: "11px" }} />
-                <ReferenceLine y={0} stroke="rgba(79,100,111,0.35)" strokeDasharray="4 4" />
+                <ReferenceLine y={0} stroke={axisLineColor} strokeDasharray="4 4" />
                 {report.reports.map((rep, idx) => {
-                  const color = offerAccentHex(idx);
+                  const color = offerAccentHex(idx, isDark);
                   return (
                     <React.Fragment key={rep.offer_id}>
                       <Line
