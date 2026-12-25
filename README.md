@@ -3,6 +3,44 @@
 > **Cosmo Hacks 2026 Submission**  
 > Competing in: **Middle/High School Division** (*Tech for Student & Community Life*) & **GradBuddy Track** (*Best project helping students make informed decisions about paying for education*)
 
+## Quick Run (Linux · macOS · Windows)
+
+> No sign-up or API keys required — works 100% out of the box. After starting, open **`http://localhost:3000`**.
+
+### Fastest Way — Docker (Linux, macOS, Windows)
+```bash
+docker compose up --build
+```
+Stop anytime with `docker compose down`.
+
+---
+
+### Without Docker (Requires Python 3.11+ & Node.js 20+)
+
+#### Linux / macOS
+**Terminal 1 (Backend — port 8000):**
+```bash
+cd backend && python3 -m venv .venv && source .venv/bin/activate && pip install -r requirements.txt && uvicorn main:app --reload --port 8000
+```
+**Terminal 2 (Frontend — port 3000):**
+```bash
+cd frontend && npm install && npm run dev
+```
+
+#### Windows (PowerShell)
+**Terminal 1 (Backend — port 8000):**
+```powershell
+cd backend; python -m venv .venv; .\.venv\Scripts\pip.exe install -r requirements.txt; .\.venv\Scripts\python.exe -m uvicorn main:app --reload --port 8000
+```
+**Terminal 2 (Frontend — port 3000):**
+```powershell
+cd frontend; npm install; npm run dev
+```
+
+Open **`http://localhost:3000`** (UI) · **`http://localhost:8000/docs`** (API Swagger).
+
+---
+
 **GradPilot** replaces static tuition calculators with a Stripe/Linear-grade **Financial Flight Simulator**. High school applicants and families can model **10-year financial trajectories** (4 years of university + 6 years post-graduation), run an **AI Award Letter X-Ray** to expose disguised Parent PLUS loans hidden inside "Financial Aid" letters, **stress-test university offers** against real-world financial shocks, and solve 4-year tuition gaps with an exact **0/1 Knapsack Dynamic Programming optimizer**.
 
 ---
