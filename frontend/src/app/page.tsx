@@ -81,13 +81,14 @@ export default function GradPilotWorkspacePage() {
       setActiveTab("xray");
       return;
     }
-    if (!workspaceActive || offers.length === 0) {
+    if (offers.length === 0) {
       // Guide user cleanly back to hero or custom offer if no university picked yet
       setWorkspaceActive(false);
       setActiveTab("simulator");
       showToast("Pick a university or add your own offer first.");
       return;
     }
+    setWorkspaceActive(true);
     setActiveTab(tab);
   };
 
@@ -195,6 +196,7 @@ export default function GradPilotWorkspacePage() {
       <TopNav
         activeTab={activeTab}
         onSelectTab={handleSelectTab}
+        onGoHome={() => setWorkspaceActive(false)}
         workspaceActive={workspaceActive}
         onOpenAddOffer={() => setAddOfferOpen(true)}
         offerCount={offers.length}

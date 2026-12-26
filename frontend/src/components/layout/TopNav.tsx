@@ -19,6 +19,7 @@ import { cn, SPRING_CONFIG } from "@/lib/utils";
 interface TopNavProps {
   activeTab: WorkspaceTab;
   onSelectTab: (tab: WorkspaceTab) => void;
+  onGoHome: () => void;
   workspaceActive: boolean;
   onOpenAddOffer: () => void;
   offerCount: number;
@@ -28,6 +29,7 @@ interface TopNavProps {
 export function TopNav({
   activeTab,
   onSelectTab,
+  onGoHome,
   workspaceActive,
   onOpenAddOffer,
   offerCount,
@@ -52,7 +54,8 @@ export function TopNav({
         {/* Minimal Brand Wordmark */}
         <button
           type="button"
-          onClick={() => onSelectTab("simulator")}
+          onClick={onGoHome}
+          aria-label="Go to home page"
           className="group flex items-center gap-2.5 text-left focus:outline-none"
         >
           <div className="flex h-8 w-8 items-center justify-center rounded-lg border border-[var(--crimson-border)] bg-[var(--crimson-fill)] text-[var(--on-crimson)] transition-transform duration-200 group-hover:scale-[1.03]">
