@@ -42,7 +42,7 @@ export function EmptyHero({
 
         <div className="mt-9 flex flex-col items-center justify-center gap-3 sm:flex-row sm:flex-wrap">
           <UniversityDropdown
-            label="Pick University (USA · Europe · China)"
+            label="Pick University"
             align="center"
             onSelect={onSelectCatalogUniversity}
             buttonClassName="w-full sm:w-auto px-5 py-3 text-sm border-[var(--crimson-border)] bg-[var(--crimson-fill)] text-[var(--on-crimson)] hover:bg-[var(--crimson-hover)] hover:text-[var(--on-crimson)] [&_svg]:text-[var(--on-crimson)]"
