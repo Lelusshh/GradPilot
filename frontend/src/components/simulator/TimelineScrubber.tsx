@@ -81,7 +81,6 @@ export function TimelineScrubber({
               <button
                 key={pt.year_index}
                 type="button"
-                onMouseEnter={() => onSelectYear(pt.year_index)}
                 onClick={() => onSelectYear(pt.year_index)}
                 className={cn(
                   "relative flex flex-col items-center rounded-lg border px-1.5 py-2 text-center transition-colors",
@@ -127,19 +126,21 @@ export function TimelineScrubber({
           })}
         </div>
 
-        <input
-          type="range"
-          aria-label="Scrub 10-year timeline"
-          min={1}
-          max={10}
-          step={1}
-          value={selectedYear}
-          onChange={(e) => onSelectYear(parseInt(e.target.value, 10))}
-          className="fintech-slider"
-          style={{
-            background: `linear-gradient(to right, ${fillHex} 0%, ${fillHex} ${((selectedYear - 1) / 9) * 100}%, ${trackHex} ${((selectedYear - 1) / 9) * 100}%, ${trackHex} 100%)`,
-          }}
-        />
+        <div className="w-full py-1 sm:px-[calc(5%-7.5px)]">
+          <input
+            type="range"
+            aria-label="Scrub 10-year timeline"
+            min={1}
+            max={10}
+            step={1}
+            value={selectedYear}
+            onChange={(e) => onSelectYear(parseInt(e.target.value, 10))}
+            className="fintech-slider block w-full"
+            style={{
+              background: `linear-gradient(to right, ${fillHex} 0%, ${fillHex} ${((selectedYear - 1) / 9) * 100}%, ${trackHex} ${((selectedYear - 1) / 9) * 100}%, ${trackHex} 100%)`,
+            }}
+          />
+        </div>
       </div>
 
       {/* Year Snapshot */}

@@ -262,6 +262,7 @@ export function CompareView({
                     name={r.short_name}
                     stroke={offerAccentHex(idx, isDark)}
                     strokeWidth={2.5}
+                    isAnimationActive={false}
                     dot={{ r: 3, fill: offerAccentHex(idx, isDark) }}
                     activeDot={{ r: 5 }}
                   />
@@ -298,9 +299,9 @@ export function CompareView({
                 />
                 <Tooltip contentStyle={tooltipStyle} formatter={(value: number) => formatCurrency(value)} />
                 <Legend wrapperStyle={{ fontSize: "11px" }} />
-                <Bar dataKey="Free Aid" fill={isDark ? "#6D8591" : "#4F646F"} radius={[4, 4, 0, 0]} />
-                <Bar dataKey="Hidden Costs" fill={isDark ? "#D3D0CB" : "#9E9A93"} radius={[4, 4, 0, 0]} />
-                <Bar dataKey="Grad Debt" fill={isDark ? "#9E2B53" : "#511730"} radius={[4, 4, 0, 0]} />
+                <Bar dataKey="Free Aid" fill={isDark ? "#6D8591" : "#4F646F"} radius={[4, 4, 0, 0]} isAnimationActive={false} />
+                <Bar dataKey="Hidden Costs" fill={isDark ? "#D3D0CB" : "#9E9A93"} radius={[4, 4, 0, 0]} isAnimationActive={false} />
+                <Bar dataKey="Grad Debt" fill={isDark ? "#9E2B53" : "#511730"} radius={[4, 4, 0, 0]} isAnimationActive={false} />
               </BarChart>
             </ResponsiveContainer>
           </div>

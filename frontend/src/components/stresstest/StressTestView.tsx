@@ -505,30 +505,32 @@ export function StressTestView({ offers, params }: StressTestViewProps) {
                 />
                 <Legend wrapperStyle={{ fontSize: "11px" }} />
                 <ReferenceLine y={0} stroke={axisLineColor} strokeDasharray="4 4" />
-                {report.reports.map((rep, idx) => {
+                {report.reports.flatMap((rep, idx) => {
                   const color = offerAccentHex(idx, isDark);
-                  return (
-                    <React.Fragment key={rep.offer_id}>
-                      <Line
-                        type="monotone"
-                        dataKey={`${rep.offer_id}_stressed`}
-                        name={`${rep.short_name} (Stressed)`}
-                        stroke={color}
-                        strokeWidth={2.5}
-                        dot={{ r: 3, fill: color }}
-                      />
-                      <Line
-                        type="monotone"
-                        dataKey={`${rep.offer_id}_base`}
-                        name={`${rep.short_name} (Base)`}
-                        stroke={color}
-                        strokeOpacity={0.35}
-                        strokeWidth={1.5}
-                        strokeDasharray="4 4"
-                        dot={false}
-                      />
-                    </React.Fragment>
-                  );
+                  return [
+                    <Line
+                      key={`${rep.offer_id}_stressed`}
+                      type="monotone"
+                      dataKey={`${rep.offer_id}_stressed`}
+                      name={`${rep.short_name} (Stressed)`}
+                      stroke={color}
+                      strokeWidth={2.5}
+                      isAnimationActive={false}
+                      dot={{ r: 3, fill: color }}
+                    />,
+                    <Line
+                      key={`${rep.offer_id}_base`}
+                      type="monotone"
+                      dataKey={`${rep.offer_id}_base`}
+                      name={`${rep.short_name} (Base)`}
+                      stroke={color}
+                      strokeOpacity={0.35}
+                      strokeWidth={1.5}
+                      strokeDasharray="4 4"
+                      isAnimationActive={false}
+                      dot={false}
+                    />,
+                  ];
                 })}
               </LineChart>
             </ResponsiveContainer>

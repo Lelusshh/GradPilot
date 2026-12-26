@@ -300,55 +300,65 @@ export function TrajectoryChart({
             />
             <ReferenceLine x={`Yr ${selectedYear}`} stroke={slateStroke} strokeWidth={1.5} />
 
-            {mode === "net_worth" ? (
-              <>
-                <Area
-                  type="monotone"
-                  dataKey="cumulative_net_worth"
-                  name="Net Worth"
-                  stroke={slateStroke}
-                  strokeWidth={2.5}
-                  fill="url(#slateNetWorthFill)"
-                  activeDot={{ r: 5, fill: slateStroke, stroke: dotBg, strokeWidth: 2 }}
-                />
-                <Area
-                  type="monotone"
-                  dataKey="cumulative_debt"
-                  name="Remaining Debt"
-                  stroke={crimsonStroke}
-                  strokeWidth={2}
-                  strokeDasharray="5 4"
-                  fill="url(#crimsonDebtFill)"
-                  activeDot={{ r: 4, fill: crimsonStroke, stroke: dotBg, strokeWidth: 2 }}
-                />
-              </>
-            ) : (
-              <>
-                <Bar
-                  dataKey="annual_cashflow"
-                  name="Annual Cashflow"
-                  fill={slateStroke}
-                  radius={[4, 4, 0, 0]}
-                  barSize={20}
-                />
-                <Line
-                  type="monotone"
-                  dataKey="annual_gross_salary"
-                  name="Gross Salary"
-                  stroke={salaryStroke}
-                  strokeWidth={2}
-                  dot={{ r: 3, fill: salaryStroke }}
-                />
-                <Line
-                  type="monotone"
-                  dataKey="annual_loan_payment"
-                  name="Annual Loan Payment"
-                  stroke={crimsonStroke}
-                  strokeWidth={2}
-                  strokeDasharray="4 4"
-                  dot={false}
-                />
-              </>
+            {mode === "net_worth" && (
+              <Area
+                type="monotone"
+                dataKey="cumulative_net_worth"
+                name="Net Worth"
+                stroke={slateStroke}
+                strokeWidth={2.5}
+                fill="url(#slateNetWorthFill)"
+                isAnimationActive={false}
+                dot={{ r: 3, fill: slateStroke, strokeWidth: 0 }}
+                activeDot={{ r: 5, fill: slateStroke, stroke: dotBg, strokeWidth: 2 }}
+              />
+            )}
+            {mode === "net_worth" && (
+              <Area
+                type="monotone"
+                dataKey="cumulative_debt"
+                name="Remaining Debt"
+                stroke={crimsonStroke}
+                strokeWidth={2}
+                strokeDasharray="5 4"
+                fill="url(#crimsonDebtFill)"
+                isAnimationActive={false}
+                dot={{ r: 2.5, fill: crimsonStroke, strokeWidth: 0 }}
+                activeDot={{ r: 4, fill: crimsonStroke, stroke: dotBg, strokeWidth: 2 }}
+              />
+            )}
+            {mode === "cashflow" && (
+              <Bar
+                dataKey="annual_cashflow"
+                name="Annual Cashflow"
+                fill={slateStroke}
+                radius={[4, 4, 0, 0]}
+                barSize={20}
+                isAnimationActive={false}
+              />
+            )}
+            {mode === "cashflow" && (
+              <Line
+                type="monotone"
+                dataKey="annual_gross_salary"
+                name="Gross Salary"
+                stroke={salaryStroke}
+                strokeWidth={2}
+                isAnimationActive={false}
+                dot={{ r: 3, fill: salaryStroke }}
+              />
+            )}
+            {mode === "cashflow" && (
+              <Line
+                type="monotone"
+                dataKey="annual_loan_payment"
+                name="Annual Loan Payment"
+                stroke={crimsonStroke}
+                strokeWidth={2}
+                strokeDasharray="4 4"
+                isAnimationActive={false}
+                dot={false}
+              />
             )}
           </ComposedChart>
         </ResponsiveContainer>
