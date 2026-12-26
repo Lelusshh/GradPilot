@@ -4,9 +4,9 @@ import React from "react";
 import { AnimatePresence, motion } from "framer-motion";
 import {
   Activity,
-  BookOpen,
   GitCompareArrows,
   Moon,
+  Plus,
   ScanSearch,
   ShieldAlert,
   Sliders,
@@ -19,8 +19,8 @@ import { cn, SPRING_CONFIG } from "@/lib/utils";
 interface TopNavProps {
   activeTab: WorkspaceTab;
   onSelectTab: (tab: WorkspaceTab) => void;
-  demoLaunched: boolean;
-  onOpenExamples: () => void;
+  workspaceActive: boolean;
+  onOpenAddOffer: () => void;
   offerCount: number;
   backendOnline: boolean;
 }
@@ -28,8 +28,8 @@ interface TopNavProps {
 export function TopNav({
   activeTab,
   onSelectTab,
-  demoLaunched,
-  onOpenExamples,
+  workspaceActive,
+  onOpenAddOffer,
   offerCount,
   backendOnline,
 }: TopNavProps) {
@@ -37,7 +37,7 @@ export function TopNav({
 
   const tabs: { id: WorkspaceTab; label: string; icon: React.ComponentType<{ className?: string }> }[] = [
     { id: "simulator", label: "Simulator", icon: Activity },
-    { id: "compare", label: `Compare (${Math.max(1, offerCount)})`, icon: GitCompareArrows },
+    { id: "compare", label: offerCount > 0 ? `Compare (${offerCount})` : "Compare", icon: GitCompareArrows },
     { id: "xray", label: "X-Ray", icon: ScanSearch },
     { id: "stress-test", label: "Stress-Test", icon: ShieldAlert },
     { id: "gap-closer", label: "Gap-Closer", icon: Sliders },
@@ -85,7 +85,7 @@ export function TopNav({
         >
           {tabs.map((tab) => {
             const Icon = tab.icon;
-            const active = activeTab === tab.id && demoLaunched;
+            const active = activeTab === tab.id && workspaceActive;
             return (
               <button
                 key={tab.id}
@@ -128,7 +128,7 @@ export function TopNav({
           })}
         </nav>
 
-        {/* Right Controls: Live Indicator + Theme Toggle + Examples / Demo */}
+        {/* Right Controls: Live Indicator + Theme Toggle + Add Offer */}
         <div className="order-2 flex items-center gap-2.5 lg:order-3">
           <div
             title={backendOnline ? "FastAPI Backend Connected" : "Local 60fps Engine Active"}
@@ -182,11 +182,11 @@ export function TopNav({
             whileHover={{ scale: 1.015 }}
             whileTap={{ scale: 0.985 }}
             transition={SPRING_CONFIG}
-            onClick={onOpenExamples}
+            onClick={onOpenAddOffer}
             className="inline-flex items-center gap-1.5 rounded-xl border border-[var(--crimson-border)] bg-[var(--crimson-fill)] px-3.5 py-2 text-xs font-medium text-[var(--on-crimson)] transition-colors hover:bg-[var(--crimson-hover)]"
           >
-            <BookOpen className="h-3.5 w-3.5" />
-            <span>{demoLaunched ? "Examples" : "Demo"}</span>
+            <Plus className="h-3.5 w-3.5" />
+            <span>Add Offer</span>
           </motion.button>
         </div>
       </div>

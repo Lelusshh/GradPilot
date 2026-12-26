@@ -5,13 +5,11 @@ import { AnimatePresence, motion } from "framer-motion";
 import { CompareView } from "@/components/compare/CompareView";
 import { GapCloserView } from "@/components/gapcloser/GapCloserView";
 import { EmptyHero } from "@/components/layout/EmptyHero";
-import { ExamplesModal } from "@/components/layout/ExamplesModal";
 import { TopNav } from "@/components/layout/TopNav";
 import { AddOfferModal } from "@/components/simulator/AddOfferModal";
 import { ProfileEditorModal } from "@/components/simulator/ProfileEditorModal";
 import { SimulatorView } from "@/components/simulator/SimulatorView";
 import { StressTestView } from "@/components/stresstest/StressTestView";
-import { DashboardSkeleton } from "@/components/ui/SkeletonLoader";
 import { XRayView } from "@/components/xray/XRayView";
 import { api } from "@/lib/api";
 import { FALLBACK_DEMO_DATA, simulateOfferLocally } from "@/lib/local-engine";
@@ -26,9 +24,21 @@ import type {
 } from "@/lib/types";
 import { SPRING_CONFIG } from "@/lib/utils";
 
+const BLANK_PROFILE: StudentProfile = {
+  id: "default-student",
+  name: "",
+  high_school: "",
+  graduation_year: 2026,
+  intended_major: "Computer Science",
+  gpa: 3.8,
+  sai_efc: 10000,
+  family_annual_contribution: 9000,
+  external_scholarships_annual: 2500,
+};
+
 export default function GradPilotWorkspacePage() {
   const [workspaceActive, setWorkspaceActive] = useState(false);
-  const [isLoadingDemo, setIsLoadingDemo] = useState(false);
+  const [profileConfigured, setProfileConfigured] = useState(false);
   const [activeTab, setActiveTab] = useState<WorkspaceTab>("simulator");
 
   const [backendOnline, setBackendOnline] = useState(false);
@@ -36,16 +46,15 @@ export default function GradPilotWorkspacePage() {
     "deterministic_fallback"
   );
 
-  const [profile, setProfile] = useState<StudentProfile>(FALLBACK_DEMO_DATA.profile);
-  const [offers, setOffers] = useState<UniversityOffer[]>(FALLBACK_DEMO_DATA.offers);
-  const [activeOfferId, setActiveOfferId] = useState<string>(FALLBACK_DEMO_DATA.offers[0].id);
+  const [profile, setProfile] = useState<StudentProfile>(BLANK_PROFILE);
+  const [offers, setOffers] = useState<UniversityOffer[]>([]);
+  const [activeOfferId, setActiveOfferId] = useState<string>("");
   const [params, setParams] = useState<SimulationParams>(FALLBACK_DEMO_DATA.default_params);
-  const [majors, setMajors] = useState<string[]>(FALLBACK_DEMO_DATA.majors);
+  const [majors] = useState<string[]>(FALLBACK_DEMO_DATA.majors);
   const [toast, setToast] = useState<string | null>(null);
 
   const [addOfferOpen, setAddOfferOpen] = useState(false);
   const [editProfileOpen, setEditProfileOpen] = useState(false);
-  const [examplesOpen, setExamplesOpen] = useState(false);
 
   const showToast = useCallback((message: string) => {
     setToast(message);
@@ -66,74 +75,18 @@ export default function GradPilotWorkspacePage() {
       .catch(() => setBackendOnline(false));
   }, []);
 
-  const handleLoadAllDemo = useCallback(async () => {
-    setIsLoadingDemo(true);
-    try {
-      const data = await api.resetDemoProfile();
-      setBackendOnline(true);
-      setProfile(data.profile);
-      setOffers(data.offers);
-      setActiveOfferId(data.offers[0]?.id ?? FALLBACK_DEMO_DATA.offers[0].id);
-      setParams(data.default_params);
-      setMajors(data.majors);
-      setGeminiMode(data.gemini_mode);
-      setWorkspaceActive(true);
-      setActiveTab("simulator");
-      showToast("Loaded all 3 demo offers (Maya Chen).");
-    } catch {
-      setBackendOnline(false);
-      setProfile(FALLBACK_DEMO_DATA.profile);
-      setOffers(FALLBACK_DEMO_DATA.offers);
-      setActiveOfferId(FALLBACK_DEMO_DATA.offers[0].id);
-      setParams(FALLBACK_DEMO_DATA.default_params);
-      setMajors(FALLBACK_DEMO_DATA.majors);
-      setWorkspaceActive(true);
-      setActiveTab("simulator");
-      showToast("Loaded 3 demo offers in local engine mode.");
-    } finally {
-      setIsLoadingDemo(false);
-    }
-  }, [showToast]);
-
-  const handleAddSingleExample = async (exampleOffer: UniversityOffer) => {
-    if (!workspaceActive) {
-      setOffers([exampleOffer]);
-      setActiveOfferId(exampleOffer.id);
-      setWorkspaceActive(true);
-      setActiveTab("simulator");
-      showToast(`Loaded example: ${exampleOffer.short_name}.`);
-      return;
-    }
-
-    const exists = offers.some((o) => o.id === exampleOffer.id);
-    if (exists) {
-      setActiveOfferId(exampleOffer.id);
-      setActiveTab("simulator");
-      showToast(`Switched to ${exampleOffer.short_name}.`);
-      return;
-    }
-
-    setOffers((prev) => [...prev, exampleOffer]);
-    setActiveOfferId(exampleOffer.id);
-    setActiveTab("simulator");
-    showToast(`Added example: ${exampleOffer.short_name}.`);
-  };
-
   const handleSelectTab = (tab: WorkspaceTab) => {
-    if (!workspaceActive) {
+    if (tab === "xray") {
       setWorkspaceActive(true);
-      void api
-        .getDemoProfile()
-        .then((data) => {
-          setBackendOnline(true);
-          setProfile(data.profile);
-          setOffers(data.offers);
-          setActiveOfferId(data.offers[0]?.id ?? FALLBACK_DEMO_DATA.offers[0].id);
-          setParams(data.default_params);
-          setMajors(data.majors);
-          setGeminiMode(data.gemini_mode);
-        })
-        .catch(() => setBackendOnline(false));
+      setActiveTab("xray");
+      return;
+    }
+    if (!workspaceActive || offers.length === 0) {
+      // Guide user cleanly back to hero or custom offer if no university picked yet
+      setWorkspaceActive(false);
+      setActiveTab("simulator");
+      showToast("Pick a university or add your own offer first.");
+      return;
     }
     setActiveTab(tab);
   };
@@ -158,26 +111,31 @@ export default function GradPilotWorkspacePage() {
       };
     }
 
-    if (!workspaceActive) {
-      // Starting fresh with the user's own university offer
-      setOffers([created]);
-    } else {
-      setOffers((prev) => [...prev, created]);
-    }
+    const wasEmpty = offers.length === 0;
+    setOffers((prev) => [...prev, created]);
     setActiveOfferId(created.id);
     setWorkspaceActive(true);
     setActiveTab("simulator");
-    showToast(`Added ${created.short_name} to simulator.`);
+
+    // Prompt user to enter their own name & profile immediately instead of showing a fake persona
+    if (wasEmpty && !profileConfigured) {
+      setEditProfileOpen(true);
+    } else {
+      showToast(`Added ${created.short_name} to simulator.`);
+    }
   };
 
   const handleAddCatalogUniversity = async (uni: CatalogUniversity) => {
-    const existing = workspaceActive
-      ? offers.find((o) => o.name === uni.offer.name)
-      : undefined;
+    const existing = offers.find((o) => o.name === uni.offer.name);
     if (existing) {
       setActiveOfferId(existing.id);
+      setWorkspaceActive(true);
       setActiveTab("simulator");
-      showToast(`Switched to ${existing.short_name}.`);
+      if (!profileConfigured) {
+        setEditProfileOpen(true);
+      } else {
+        showToast(`Switched to ${existing.short_name}.`);
+      }
       return;
     }
     await handleAddOfferToSimulator(uni.offer);
@@ -191,6 +149,9 @@ export default function GradPilotWorkspacePage() {
       const next = prev.filter((o) => o.id !== offerId);
       if (activeOfferId === offerId && next.length > 0) {
         setActiveOfferId(next[0].id);
+      }
+      if (next.length === 0) {
+        setWorkspaceActive(false);
       }
       return next;
     });
@@ -222,17 +183,20 @@ export default function GradPilotWorkspacePage() {
     } catch {
       setProfile((prev) => ({ ...prev, ...updated }));
     }
+    setProfileConfigured(true);
     setParams((prev) => ({ ...prev, major: updated.intended_major }));
-    showToast(`Profile updated for ${updated.name}.`);
+    showToast(`Profile saved for ${updated.name}.`);
   };
+
+  const activeOffer = offers.find((o) => o.id === activeOfferId) ?? offers[0];
 
   return (
     <div className="min-h-screen bg-editorial-canvas text-[var(--ink-primary)]">
       <TopNav
         activeTab={activeTab}
         onSelectTab={handleSelectTab}
-        demoLaunched={workspaceActive}
-        onOpenExamples={() => setExamplesOpen(true)}
+        workspaceActive={workspaceActive}
+        onOpenAddOffer={() => setAddOfferOpen(true)}
         offerCount={offers.length}
         backendOnline={backendOnline}
       />
@@ -263,16 +227,10 @@ export default function GradPilotWorkspacePage() {
               transition={SPRING_CONFIG}
             >
               <EmptyHero
-                onOpenExamples={() => setExamplesOpen(true)}
                 onJumpToXRay={() => handleSelectTab("xray")}
                 onOpenAddOffer={() => setAddOfferOpen(true)}
                 onSelectCatalogUniversity={handleAddCatalogUniversity}
-                isLoading={isLoadingDemo}
               />
-            </motion.div>
-          ) : isLoadingDemo ? (
-            <motion.div key="skeleton" initial={{ opacity: 0 }} animate={{ opacity: 1 }}>
-              <DashboardSkeleton />
             </motion.div>
           ) : (
             <motion.div
@@ -282,9 +240,10 @@ export default function GradPilotWorkspacePage() {
               exit={{ opacity: 0, y: -6 }}
               transition={SPRING_CONFIG}
             >
-              {activeTab === "simulator" && (
+              {activeTab === "simulator" && offers.length > 0 && (
                 <SimulatorView
                   profile={profile}
+                  profileConfigured={profileConfigured}
                   offers={offers}
                   activeOfferId={activeOfferId}
                   onSelectOffer={setActiveOfferId}
@@ -296,12 +255,11 @@ export default function GradPilotWorkspacePage() {
                   onJumpToTab={(t) => setActiveTab(t)}
                   onOpenAddOffer={() => setAddOfferOpen(true)}
                   onOpenEditProfile={() => setEditProfileOpen(true)}
-                  onOpenExamples={() => setExamplesOpen(true)}
                   onAddCatalogUniversity={handleAddCatalogUniversity}
                 />
               )}
 
-              {activeTab === "compare" && (
+              {activeTab === "compare" && offers.length > 0 && (
                 <CompareView
                   offers={offers}
                   resultsByOffer={resultsByOffer}
@@ -319,11 +277,11 @@ export default function GradPilotWorkspacePage() {
                 />
               )}
 
-              {activeTab === "stress-test" && (
+              {activeTab === "stress-test" && offers.length > 0 && (
                 <StressTestView offers={offers} params={params} />
               )}
 
-              {activeTab === "gap-closer" && (
+              {activeTab === "gap-closer" && offers.length > 0 && (
                 <GapCloserView
                   offers={offers}
                   activeOfferId={activeOfferId}
@@ -337,14 +295,6 @@ export default function GradPilotWorkspacePage() {
         </AnimatePresence>
       </main>
 
-      <ExamplesModal
-        open={examplesOpen}
-        onClose={() => setExamplesOpen(false)}
-        onLoadAllDemo={handleLoadAllDemo}
-        onAddSingleExample={handleAddSingleExample}
-        isLoading={isLoadingDemo}
-      />
-
       <AddOfferModal
         open={addOfferOpen}
         onClose={() => setAddOfferOpen(false)}
@@ -353,6 +303,8 @@ export default function GradPilotWorkspacePage() {
 
       <ProfileEditorModal
         open={editProfileOpen}
+        isFirstTime={!profileConfigured}
+        selectedUniversityName={activeOffer?.short_name}
         profile={profile}
         majors={majors}
         onClose={() => setEditProfileOpen(false)}

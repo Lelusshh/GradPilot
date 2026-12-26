@@ -4,7 +4,6 @@ import React, { useState } from "react";
 import { motion } from "framer-motion";
 import {
   AlertTriangle,
-  BookOpen,
   Globe2,
   Landmark,
   Pencil,
@@ -33,6 +32,7 @@ import {
 
 interface SimulatorViewProps {
   profile: StudentProfile;
+  profileConfigured: boolean;
   offers: UniversityOffer[];
   activeOfferId: string;
   onSelectOffer: (offerId: string) => void;
@@ -44,12 +44,12 @@ interface SimulatorViewProps {
   onJumpToTab: (tab: "compare" | "stress-test" | "gap-closer" | "xray") => void;
   onOpenAddOffer: () => void;
   onOpenEditProfile: () => void;
-  onOpenExamples: () => void;
   onAddCatalogUniversity: (uni: CatalogUniversity) => Promise<void>;
 }
 
 export function SimulatorView({
   profile,
+  profileConfigured,
   offers,
   activeOfferId,
   onSelectOffer,
@@ -61,7 +61,6 @@ export function SimulatorView({
   onJumpToTab,
   onOpenAddOffer,
   onOpenEditProfile,
-  onOpenExamples,
   onAddCatalogUniversity,
 }: SimulatorViewProps) {
   const { isDark } = useTheme();
@@ -94,14 +93,18 @@ export function SimulatorView({
             <div>
               <div className="flex items-center gap-2">
                 <span className="text-sm font-semibold text-[var(--ink-primary)]">
-                  {profile.name}
+                  {profileConfigured ? profile.name : "Your Student Profile"}
                 </span>
-                <span className="rounded-md bg-[var(--bg-inset)] px-1.5 py-0.5 text-[11px] font-medium tabular-nums-mono text-[var(--ink-secondary)]">
-                  {profile.gpa.toFixed(2)} GPA
-                </span>
+                {profileConfigured && (
+                  <span className="rounded-md bg-[var(--bg-inset)] px-1.5 py-0.5 text-[11px] font-medium tabular-nums-mono text-[var(--ink-secondary)]">
+                    {profile.gpa.toFixed(2)} GPA
+                  </span>
+                )}
               </div>
               <div className="text-xs text-[var(--ink-secondary)]">
-                {profile.high_school} · {params.major}
+                {profileConfigured
+                  ? `${profile.high_school} · ${params.major}`
+                  : `Add your name & school · ${params.major}`}
               </div>
             </div>
 
@@ -115,7 +118,7 @@ export function SimulatorView({
               className="inline-flex items-center gap-1.5 rounded-xl border border-[var(--crimson-border)] bg-[var(--crimson-fill)] px-3.5 py-2 text-xs font-semibold text-[var(--on-crimson)] shadow-sm transition-colors hover:bg-[var(--crimson-hover)]"
             >
               <Pencil className="h-3.5 w-3.5" />
-              <span>Edit Profile</span>
+              <span>{profileConfigured ? "Edit Profile" : "Set Up Profile"}</span>
             </motion.button>
           </div>
 
@@ -126,14 +129,6 @@ export function SimulatorView({
               align="right"
               onSelect={onAddCatalogUniversity}
             />
-            <button
-              type="button"
-              onClick={onOpenExamples}
-              className="inline-flex items-center gap-1.5 rounded-xl border border-[var(--border-subtle)] bg-[var(--bg-inset)] px-3 py-1.5 font-medium text-[var(--ink-primary)] transition-colors hover:border-[var(--crimson-border)] hover:text-[var(--crimson-text)]"
-            >
-              <BookOpen className="h-3.5 w-3.5 text-[var(--crimson-text)]" />
-              <span>Examples</span>
-            </button>
             <button
               type="button"
               onClick={onOpenAddOffer}

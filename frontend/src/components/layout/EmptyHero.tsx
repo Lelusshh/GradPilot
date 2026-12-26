@@ -2,25 +2,21 @@
 
 import React from "react";
 import { motion } from "framer-motion";
-import { BookOpen, Plus, ScanSearch } from "lucide-react";
+import { Plus, ScanSearch } from "lucide-react";
 import { UniversityDropdown } from "@/components/ui/UniversityDropdown";
 import type { CatalogUniversity } from "@/lib/university-catalog";
 import { SPRING_CONFIG } from "@/lib/utils";
 
 interface EmptyHeroProps {
-  onOpenExamples: () => void;
   onJumpToXRay: () => void;
   onOpenAddOffer: () => void;
   onSelectCatalogUniversity: (uni: CatalogUniversity) => Promise<void>;
-  isLoading?: boolean;
 }
 
 export function EmptyHero({
-  onOpenExamples,
   onJumpToXRay,
   onOpenAddOffer,
   onSelectCatalogUniversity,
-  isLoading = false,
 }: EmptyHeroProps) {
   return (
     <div className="mx-auto flex min-h-[68vh] max-w-3xl flex-col items-center justify-center px-4 py-16 text-center sm:px-6">
@@ -40,8 +36,8 @@ export function EmptyHero({
         </h1>
 
         <p className="mx-auto mt-4 max-w-xl text-sm leading-relaxed text-[var(--ink-secondary)] sm:text-base">
-          Add your own university offers, expose disguised loans in financial aid letters,
-          stress-test against real-world shocks, and close funding gaps with 0/1 Knapsack optimization.
+          Choose a university from the USA, Europe, or China, personalize your student profile,
+          audit financial aid letters for disguised loans, and stress-test your 10-year plan.
         </p>
 
         <div className="mt-9 flex flex-col items-center justify-center gap-3 sm:flex-row sm:flex-wrap">
@@ -69,29 +65,16 @@ export function EmptyHero({
             whileHover={{ scale: 1.015 }}
             whileTap={{ scale: 0.985 }}
             transition={SPRING_CONFIG}
-            disabled={isLoading}
-            onClick={onOpenExamples}
-            className="inline-flex w-full items-center justify-center gap-2 rounded-xl border border-[var(--border-subtle)] bg-[var(--bg-surface)] px-5 py-3 text-sm font-medium text-[var(--ink-primary)] transition-colors hover:border-[var(--crimson-border)] hover:text-[var(--crimson-text)] sm:w-auto"
-          >
-            <BookOpen className="h-4 w-4 text-[var(--crimson-text)]" />
-            <span>{isLoading ? "Loading..." : "Examples / Demo"}</span>
-          </motion.button>
-
-          <motion.button
-            type="button"
-            whileHover={{ scale: 1.015 }}
-            whileTap={{ scale: 0.985 }}
-            transition={SPRING_CONFIG}
             onClick={onJumpToXRay}
-            className="inline-flex w-full items-center justify-center gap-2 rounded-xl border border-[var(--border-subtle)] bg-[var(--bg-surface)] px-4 py-3 text-sm font-medium text-[var(--ink-secondary)] transition-colors hover:border-[var(--border-strong)] hover:text-[var(--ink-primary)] sm:w-auto"
+            className="inline-flex w-full items-center justify-center gap-2 rounded-xl border border-[var(--border-subtle)] bg-[var(--bg-surface)] px-5 py-3 text-sm font-medium text-[var(--ink-secondary)] transition-colors hover:border-[var(--border-strong)] hover:text-[var(--ink-primary)] sm:w-auto"
           >
             <ScanSearch className="h-4 w-4" />
-            <span>X-Ray</span>
+            <span>X-Ray Letter</span>
           </motion.button>
         </div>
 
         <p className="mt-4 text-xs text-[var(--ink-subtle)]">
-          Start with your own numbers or open curated examples anytime
+          Pick any university to create your profile and run your personal 10-year forecast
         </p>
       </motion.div>
     </div>

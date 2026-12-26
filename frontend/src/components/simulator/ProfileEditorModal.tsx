@@ -2,12 +2,14 @@
 
 import React, { useEffect, useState } from "react";
 import { AnimatePresence, motion } from "framer-motion";
-import { Check, X } from "lucide-react";
+import { Check, UserRound, X } from "lucide-react";
 import type { StudentProfile } from "@/lib/types";
 import { cn, SPRING_CONFIG } from "@/lib/utils";
 
 interface ProfileEditorModalProps {
   open: boolean;
+  isFirstTime?: boolean;
+  selectedUniversityName?: string;
   profile: StudentProfile;
   majors: string[];
   onClose: () => void;
@@ -21,25 +23,27 @@ interface ProfileEditorModalProps {
 
 export function ProfileEditorModal({
   open,
+  isFirstTime = false,
+  selectedUniversityName,
   profile,
   majors,
   onClose,
   onSave,
 }: ProfileEditorModalProps) {
-  const [name, setName] = useState(profile.name);
-  const [highSchool, setHighSchool] = useState(profile.high_school);
-  const [gpa, setGpa] = useState(profile.gpa);
+  const [name, setName] = useState("");
+  const [highSchool, setHighSchool] = useState("");
+  const [gpa, setGpa] = useState(3.8);
   const [major, setMajor] = useState(profile.intended_major);
   const [saving, setSaving] = useState(false);
 
   useEffect(() => {
     if (open) {
-      setName(profile.name);
-      setHighSchool(profile.high_school);
-      setGpa(profile.gpa);
-      setMajor(profile.intended_major);
+      setName(isFirstTime ? "" : profile.name);
+      setHighSchool(isFirstTime ? "" : profile.high_school);
+      setGpa(profile.gpa || 3.8);
+      setMajor(profile.intended_major || majors[0] || "Computer Science");
     }
-  }, [open, profile]);
+  }, [open, isFirstTime, profile, majors]);
 
   const handleSubmit = async (e: React.FormEvent) => {
     e.preventDefault();
@@ -48,7 +52,7 @@ export function ProfileEditorModal({
     try {
       await onSave({
         name: name.trim(),
-        high_school: highSchool.trim() || "Independent Applicant",
+        high_school: highSchool.trim() || "Student Applicant",
         gpa: Math.max(0, Math.min(5, Number(gpa) || 0)),
         intended_major: major,
       });
@@ -59,7 +63,7 @@ export function ProfileEditorModal({
   };
 
   const inputCls =
-    "w-full rounded-xl border border-[var(--border-subtle)] bg-[var(--bg-inset)] px-3 py-2 text-xs text-[var(--ink-primary)] outline-none transition-colors focus:border-[var(--crimson-border)]";
+    "w-full rounded-xl border border-[var(--border-subtle)] bg-[var(--bg-inset)] px-3 py-2 text-xs text-[var(--ink-primary)] placeholder:text-[var(--ink-subtle)] outline-none transition-colors focus:border-[var(--crimson-border)]";
   const labelCls = "block text-[11px] font-medium text-[var(--ink-secondary)] mb-1";
 
   return (
@@ -81,13 +85,20 @@ export function ProfileEditorModal({
             className="w-full max-w-md overflow-hidden rounded-2xl border border-[var(--border-strong)] bg-[var(--bg-surface)] shadow-2xl"
           >
             <div className="flex items-center justify-between border-b border-[var(--border-subtle)] px-6 py-4">
-              <div>
-                <h2 className="text-base font-semibold text-[var(--ink-primary)]">
-                  Student Profile
-                </h2>
-                <p className="text-xs text-[var(--ink-secondary)]">
-                  Personalize your profile and target major
-                </p>
+              <div className="flex items-center gap-2.5">
+                <div className="flex h-8 w-8 items-center justify-center rounded-xl border border-[var(--crimson-border)] bg-[var(--crimson-soft)] text-[var(--crimson-text)]">
+                  <UserRound className="h-4 w-4" />
+                </div>
+                <div>
+                  <h2 className="text-base font-semibold text-[var(--ink-primary)]">
+                    {isFirstTime ? "Create Your Profile" : "Edit Student Profile"}
+                  </h2>
+                  <p className="text-xs text-[var(--ink-secondary)]">
+                    {isFirstTime && selectedUniversityName
+                      ? `Personalize your 10-year forecast for ${selectedUniversityName}`
+                      : "Update your name, school, GPA, and target major"}
+                  </p>
+                </div>
               </div>
               <button
                 type="button"
@@ -102,13 +113,14 @@ export function ProfileEditorModal({
             <form onSubmit={(e) => void handleSubmit(e)}>
               <div className="space-y-4 px-6 py-5">
                 <div>
-                  <label className={labelCls}>Your Name</label>
+                  <label className={labelCls}>Your Name *</label>
                   <input
                     type="text"
                     required
+                    autoFocus
                     value={name}
                     onChange={(e) => setName(e.target.value)}
-                    placeholder="e.g. Alex Petrov"
+                    placeholder="Enter your name"
                     className={inputCls}
                   />
                 </div>
@@ -119,7 +131,7 @@ export function ProfileEditorModal({
                     type="text"
                     value={highSchool}
                     onChange={(e) => setHighSchool(e.target.value)}
-                    placeholder="e.g. Lincoln High School"
+                    placeholder="e.g. Lyceum #1 or Lincoln High School"
                     className={inputCls}
                   />
                 </div>
@@ -160,15 +172,15 @@ export function ProfileEditorModal({
                   onClick={onClose}
                   className="rounded-xl border border-[var(--border-subtle)] bg-[var(--bg-surface)] px-4 py-2 text-xs font-medium text-[var(--ink-secondary)] hover:text-[var(--ink-primary)]"
                 >
-                  Cancel
+                  {isFirstTime ? "Skip for now" : "Cancel"}
                 </button>
                 <button
                   type="submit"
-                  disabled={saving}
-                  className="inline-flex items-center gap-1.5 rounded-xl border border-[var(--crimson-border)] bg-[var(--crimson-fill)] px-4 py-2 text-xs font-medium text-[var(--on-crimson)] hover:bg-[var(--crimson-hover)] disabled:opacity-60"
+                  disabled={saving || !name.trim()}
+                  className="inline-flex items-center gap-1.5 rounded-xl border border-[var(--crimson-border)] bg-[var(--crimson-fill)] px-4 py-2 text-xs font-semibold text-[var(--on-crimson)] hover:bg-[var(--crimson-hover)] disabled:opacity-50"
                 >
                   <Check className="h-3.5 w-3.5" />
-                  <span>{saving ? "Saving..." : "Save Profile"}</span>
+                  <span>{saving ? "Saving..." : isFirstTime ? "Continue to Simulator" : "Save Profile"}</span>
                 </button>
               </div>
             </form>
