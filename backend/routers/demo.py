@@ -5,6 +5,7 @@ from sqlalchemy.orm import Session
 from database import get_db
 from models.db_models import StudentProfileDB
 from models.schemas import DemoProfileResponse, StudentProfile
+from security import write_endpoint_limiter
 from services.demo_data import DEMO_DEFAULT_PARAMS, DEMO_STUDENT_PROFILE
 from services.gradbuddy_client import gradbuddy_client
 from services.persistence import seed_demo_data_if_empty
@@ -20,7 +21,11 @@ class StudentProfileUpdate(BaseModel):
     intended_major: str = Field(default="Computer Science", max_length=100)
 
 
-@router.put("/profile", response_model=StudentProfile)
+@router.put(
+    "/profile",
+    response_model=StudentProfile,
+    dependencies=[Depends(write_endpoint_limiter.check)],
+)
 def update_student_profile(
     payload: StudentProfileUpdate,
     db: Session = Depends(get_db),
@@ -55,7 +60,11 @@ def get_demo_profile(db: Session = Depends(get_db)) -> DemoProfileResponse:
     )
 
 
-@router.post("/reset", response_model=DemoProfileResponse)
+@router.post(
+    "/reset",
+    response_model=DemoProfileResponse,
+    dependencies=[Depends(write_endpoint_limiter.check)],
+)
 def reset_demo_profile(db: Session = Depends(get_db)) -> DemoProfileResponse:
     """Resets SQLite storage back to the clean 3-offer demo profile for judges."""
     profile, offers = seed_demo_data_if_empty(db, force_reset=True)

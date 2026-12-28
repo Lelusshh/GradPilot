@@ -29,10 +29,10 @@ def test_api_end_to_end():
         assert health.status_code == 200
         assert health.json()["status"] == "ok"
 
-        demo = client.get("/api/demo/profile")
+        demo = client.post("/api/demo/reset")
         assert demo.status_code == 200
         demo_data = demo.json()
-        assert len(demo_data["offers"]) >= 3
+        assert len(demo_data["offers"]) == 3
 
         offers = demo_data["offers"]
         params = demo_data["default_params"]
@@ -129,4 +129,20 @@ def test_api_end_to_end():
         # Reset back to clean demo state
         reset = client.post("/api/demo/reset")
         assert reset.status_code == 200
+
+        # Baseline security checks: headers & upload validation
+        assert health.headers.get("x-content-type-options") == "nosniff"
+        assert health.headers.get("x-frame-options") == "DENY"
+
+        bad_ext = client.post(
+            "/api/xray/analyze",
+            files={"file": ("malware.exe", b"MZ\x90\x00", "application/octet-stream")},
+        )
+        assert bad_ext.status_code == 400
+
+        spoofed_png = client.post(
+            "/api/xray/analyze",
+            files={"file": ("fake.png", b"not-a-real-png", "image/png")},
+        )
+        assert spoofed_png.status_code == 400
 

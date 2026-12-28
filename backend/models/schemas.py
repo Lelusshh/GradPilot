@@ -161,7 +161,7 @@ class SimulateTrajectoryRequest(BaseModel):
 
 
 class CompareOffersRequest(BaseModel):
-    offers: list[UniversityOffer] = Field(..., min_length=1, max_length=6)
+    offers: list[UniversityOffer] = Field(..., min_length=1, max_length=15)
     params: SimulationParams = Field(default_factory=SimulationParams)
 
 
@@ -186,7 +186,7 @@ class ShockConfig(BaseModel):
 
 
 class StressTestRequest(BaseModel):
-    offers: list[UniversityOffer] = Field(..., min_length=1, max_length=6)
+    offers: list[UniversityOffer] = Field(..., min_length=1, max_length=15)
     params: SimulationParams = Field(default_factory=SimulationParams)
     shocks: ShockConfig = Field(default_factory=ShockConfig)
 
