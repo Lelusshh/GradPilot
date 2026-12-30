@@ -288,3 +288,30 @@ export interface DemoProfileResponse {
   gradbuddy_mode: "gradbuddy_api" | "deterministic_model";
   gemini_mode: "gemini_vision" | "deterministic_fallback";
 }
+
+export interface GradBuddyFixSuggestion {
+  key: string;
+  title: string;
+  body: string;
+  amount?: string | null;
+}
+
+export interface GradBuddyPlanResult {
+  available: boolean;
+  engine: string;
+  version: string;
+  outcome_kind: string;
+  title: string;
+  lead: string;
+  details: string[];
+  fixes: GradBuddyFixSuggestion[];
+  total_borrowed: number;
+  total_cost: number;
+  minimum_total_cost: number;
+  savings_vs_minimum: number;
+  share_url?: string | null;
+  share_note?: string | null;
+  matched_college_name: string;
+  exact_ipeds_match: boolean;
+  error?: string | null;
+}

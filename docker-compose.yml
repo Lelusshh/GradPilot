@@ -17,7 +17,8 @@ services:
       - GEMINI_API_KEY=${GEMINI_API_KEY:-}
       - GEMINI_MODEL=${GEMINI_MODEL:-gemini-2.5-flash}
       - GRADBUDDY_API_KEY=${GRADBUDDY_API_KEY:-}
-      - GRADBUDDY_API_BASE_URL=${GRADBUDDY_API_BASE_URL:-https://api.gradbuddy.io/v1}
+      - GRADBUDDY_API_BASE_URL=${GRADBUDDY_API_BASE_URL:-https://plan.gradbuddy.io}
+      - GRADBUDDY_PARTNER=${GRADBUDDY_PARTNER:-gradpilot}
     volumes:
       - gradpilot_sqlite:/app/data
     healthcheck:

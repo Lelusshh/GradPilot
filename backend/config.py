@@ -16,7 +16,9 @@ class Settings(BaseSettings):
     gemini_model: str = "gemini-2.5-flash"
 
     gradbuddy_api_key: str = ""
-    gradbuddy_api_base_url: str = "https://api.gradbuddy.io/v1"
+    gradbuddy_api_base_url: str = "https://plan.gradbuddy.io"
+    gradbuddy_partner: str = "gradpilot"
+    gradbuddy_enabled: bool = True
 
     database_url: str = "sqlite:///./gradpilot.db"
     cors_origins: str = "http://localhost:3000,http://127.0.0.1:3000"

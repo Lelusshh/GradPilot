@@ -16,6 +16,7 @@ import { SpotlightCard } from "@/components/ui/SpotlightCard";
 import { UniversityDropdown } from "@/components/ui/UniversityDropdown";
 import type { CatalogUniversity } from "@/lib/university-catalog";
 import { FlightControls } from "./FlightControls";
+import { GradBuddyLiveCard } from "./GradBuddyLiveCard";
 import { TimelineScrubber } from "./TimelineScrubber";
 import { TrajectoryChart } from "./TrajectoryChart";
 import type {
@@ -313,9 +314,9 @@ export function SimulatorView({
         </SpotlightCard>
       </div>
 
-      {/* Main Split Workspace: Left 8 Cols (Unified Chart + Scrubber + Funding Bar) | Right 4 Cols (Flight Controls) */}
+      {/* Main Split Workspace: Left 8 Cols (Unified Chart + Scrubber + Funding Bar + GradBuddy Live) | Right 4 Cols (Flight Controls) */}
       <div className="grid grid-cols-1 gap-4 lg:grid-cols-12">
-        <div className="lg:col-span-8">
+        <div className="space-y-4 lg:col-span-8">
           <SpotlightCard className="space-y-5 p-6">
             <TrajectoryChart
               result={result}
@@ -401,6 +402,8 @@ export function SimulatorView({
               </div>
             </div>
           </SpotlightCard>
+
+          <GradBuddyLiveCard offer={activeOffer} params={params} />
         </div>
 
         <div className="lg:col-span-4">

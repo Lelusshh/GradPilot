@@ -338,3 +338,30 @@ class DemoProfileResponse(BaseModel):
     majors: list[str]
     gradbuddy_mode: Literal["gradbuddy_api", "deterministic_model"]
     gemini_mode: Literal["gemini_vision", "deterministic_fallback"]
+
+
+class GradBuddyFixSuggestion(BaseModel):
+    key: str = ""
+    title: str
+    body: str
+    amount: Optional[str] = None
+
+
+class GradBuddyPlanResult(BaseModel):
+    available: bool
+    engine: str = "highs-wasm"
+    version: str = ""
+    outcome_kind: str = "plan"
+    title: str = ""
+    lead: str = ""
+    details: list[str] = Field(default_factory=list)
+    fixes: list[GradBuddyFixSuggestion] = Field(default_factory=list)
+    total_borrowed: float = 0.0
+    total_cost: float = 0.0
+    minimum_total_cost: float = 0.0
+    savings_vs_minimum: float = 0.0
+    share_url: Optional[str] = None
+    share_note: Optional[str] = None
+    matched_college_name: str = ""
+    exact_ipeds_match: bool = False
+    error: Optional[str] = None

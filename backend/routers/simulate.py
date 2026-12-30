@@ -3,11 +3,13 @@ from fastapi import APIRouter
 from models.schemas import (
     CompareOffersRequest,
     CompareOffersResponse,
+    GradBuddyPlanResult,
     SimulateTrajectoryRequest,
     SimulationResult,
     StressTestRequest,
     StressTestResponse,
 )
+from services.gradbuddy_client import gradbuddy_client
 from services.simulator_engine import compare_offers, simulate_offer
 from services.stress_test_engine import run_stress_test
 
@@ -33,4 +35,13 @@ async def simulate_stress_test(payload: StressTestRequest) -> StressTestResponse
         offers=payload.offers,
         params=payload.params,
         shocks=payload.shocks,
+    )
+
+
+@router.post("/gradbuddy-plan", response_model=GradBuddyPlanResult)
+async def simulate_gradbuddy_plan(payload: SimulateTrajectoryRequest) -> GradBuddyPlanResult:
+    """Calls the live keyless GradBuddy Plan API (plan.gradbuddy.io) for HiGHS-WASM optimization & signed share link."""
+    return await gradbuddy_client.compute_live_plan(
+        offer=payload.offer,
+        params=payload.params,
     )

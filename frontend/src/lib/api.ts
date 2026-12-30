@@ -2,6 +2,7 @@ import type {
   CompareOffersResponse,
   DemoProfileResponse,
   GapCloserResponse,
+  GradBuddyPlanResult,
   SampleLetterSummary,
   ShockConfig,
   SimulationParams,
@@ -74,6 +75,13 @@ export const api = {
 
   async simulateTrajectory(offer: UniversityOffer, params: SimulationParams): Promise<SimulationResult> {
     return fetchJson("/api/simulate/trajectory", {
+      method: "POST",
+      body: JSON.stringify({ offer, params }),
+    });
+  },
+
+  async getGradBuddyPlan(offer: UniversityOffer, params: SimulationParams): Promise<GradBuddyPlanResult> {
+    return fetchJson("/api/simulate/gradbuddy-plan", {
       method: "POST",
       body: JSON.stringify({ offer, params }),
     });
