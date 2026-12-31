@@ -152,7 +152,7 @@ export function XRayView({ onAddOfferToSimulator, geminiMode }: XRayViewProps) {
           </p>
         </div>
         <span className="text-[11px] text-[var(--ink-secondary)]">
-          {geminiMode === "gemini_vision" ? "Gemini Vision Live" : "Gemini Vision · Offline Ready"}
+          {geminiMode === "gemini_vision" ? "Gemini Vision Live" : "Deterministic Parser · Ready"}
         </span>
       </div>
 
@@ -181,6 +181,7 @@ export function XRayView({ onAddOfferToSimulator, geminiMode }: XRayViewProps) {
                 className="hidden"
                 onChange={(e) => {
                   const file = e.target.files?.[0];
+                  e.target.value = "";
                   if (file) void runFileUploadScan(file);
                 }}
               />
@@ -232,7 +233,12 @@ export function XRayView({ onAddOfferToSimulator, geminiMode }: XRayViewProps) {
           </div>
         </div>
 
-        <div className="lg:col-span-7">
+        <div className="space-y-4 lg:col-span-7">
+          {error && (
+            <div className="rounded-xl border border-[var(--crimson-border)] bg-[var(--crimson-soft)] px-4 py-3 text-xs text-[var(--crimson-text)]">
+              {error}
+            </div>
+          )}
           <AnimatePresence mode="wait">
             {isScanning ? (
               <motion.div
@@ -466,11 +472,6 @@ export function XRayView({ onAddOfferToSimulator, geminiMode }: XRayViewProps) {
                 <p className="mt-1 max-w-sm text-xs text-[var(--ink-secondary)]">
                   GradPilot extracts every line item, flags Parent PLUS loans disguised as aid, and imports directly into your simulator.
                 </p>
-                {error && (
-                  <div className="mt-4 rounded-xl border border-[var(--crimson-border)] bg-[var(--crimson-soft)] px-4 py-2 text-xs text-[var(--crimson-text)]">
-                    {error}
-                  </div>
-                )}
               </motion.div>
             )}
           </AnimatePresence>

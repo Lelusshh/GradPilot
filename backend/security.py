@@ -37,6 +37,11 @@ class InMemoryRateLimiter:
     def check(self, request: Request) -> None:
         now = time.monotonic()
         cutoff = now - self.window_seconds
+        if len(self._hits) > 2000:
+            stale_keys = [k for k, q in self._hits.items() if not q or q[-1] < cutoff]
+            for k in stale_keys:
+                self._hits.pop(k, None)
+
         key = self._client_key(request)
         bucket = self._hits[key]
 

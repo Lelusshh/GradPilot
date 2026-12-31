@@ -92,7 +92,7 @@ function buildLocalStressFallback(
         ? "Safe"
         : stressed.resilience_score >= 50 && stressed.monthly_payment_burden_pct < 18
         ? "Watch"
-        : stressed.resilience_score >= 32
+        : stressed.resilience_score >= 32 && stressed.monthly_payment_burden_pct < 26
         ? "At Risk"
         : "Critical";
 
@@ -197,7 +197,7 @@ export function StressTestView({ offers, params }: StressTestViewProps) {
     {
       key: "fx_drop_12",
       title: "Currency Drop -12%",
-      subtitle: "USD weakening against EUR tuition",
+      subtitle: "USD weakening against foreign tuition",
       icon: Globe2,
     },
   ];

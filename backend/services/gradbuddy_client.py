@@ -12,6 +12,7 @@ when running offline or when `GRADBUDDY_ENABLED=false`.
 from __future__ import annotations
 
 import logging
+import re
 import time
 from dataclasses import dataclass
 from typing import Literal, Optional
@@ -46,18 +47,41 @@ MAJOR_TO_CIP: dict[str, str] = {
     "Digital Media & Product Design": "50.04",
 }
 
-# Verified IPEDS unit_id + home state lookup for our catalog & demo US universities
+# Verified IPEDS unit_id + home state lookup for all 20 US catalog & demo universities
 KNOWN_IPEDS_COLLEGES: list[tuple[str, int, str, str]] = [
     ("massachusetts institute of technology", 166683, "MA", "Massachusetts Institute of Technology"),
     ("mit", 166683, "MA", "Massachusetts Institute of Technology"),
     ("stanford", 243744, "CA", "Stanford University"),
     ("harvard", 166027, "MA", "Harvard University"),
+    ("princeton", 186131, "NJ", "Princeton University"),
+    ("yale", 130794, "CT", "Yale University"),
+    ("california institute of technology", 110404, "CA", "California Institute of Technology"),
+    ("caltech", 110404, "CA", "California Institute of Technology"),
+    ("columbia university", 190150, "NY", "Columbia University in the City of New York"),
+    ("columbia", 190150, "NY", "Columbia University in the City of New York"),
+    ("university of pennsylvania", 215062, "PA", "University of Pennsylvania"),
+    ("upenn", 215062, "PA", "University of Pennsylvania"),
+    ("cornell", 190415, "NY", "Cornell University"),
+    ("university of chicago", 144050, "IL", "University of Chicago"),
+    ("uchicago", 144050, "IL", "University of Chicago"),
     ("carnegie mellon", 211440, "PA", "Carnegie Mellon University"),
+    ("duke", 198419, "NC", "Duke University"),
+    ("new york university", 193900, "NY", "New York University"),
+    ("nyu", 193900, "NY", "New York University"),
     ("berkeley", 110635, "CA", "University of California-Berkeley"),
+    ("los angeles", 110662, "CA", "University of California-Los Angeles"),
+    ("ucla", 110662, "CA", "University of California-Los Angeles"),
+    ("university of michigan", 170976, "MI", "University of Michigan-Ann Arbor"),
+    ("umich", 170976, "MI", "University of Michigan-Ann Arbor"),
+    ("georgia institute of technology", 139755, "GA", "Georgia Institute of Technology-Main Campus"),
+    ("georgia tech", 139755, "GA", "Georgia Institute of Technology-Main Campus"),
+    ("urbana-champaign", 145637, "IL", "University of Illinois Urbana-Champaign"),
+    ("uiuc", 145637, "IL", "University of Illinois Urbana-Champaign"),
     ("texas at austin", 228778, "TX", "The University of Texas at Austin"),
     ("ut austin", 228778, "TX", "The University of Texas at Austin"),
     ("pacific state", 236948, "WA", "University of Washington-Seattle Campus"),
     ("washington", 236948, "WA", "University of Washington-Seattle Campus"),
+    ("uwashington", 236948, "WA", "University of Washington-Seattle Campus"),
     ("apex", 164988, "MA", "Boston University"),
     ("boston", 164988, "MA", "Boston University"),
     ("vanguard", 215062, "PA", "University of Pennsylvania"),
@@ -232,7 +256,7 @@ class GradBuddyPlanClient:
     def _resolve_ipeds_college(offer: UniversityOffer) -> tuple[int, str, str, bool]:
         haystack = f"{offer.name} {offer.short_name}".lower()
         for token, unit_id, state, official_name in KNOWN_IPEDS_COLLEGES:
-            if token in haystack:
+            if re.search(rf"\b{re.escape(token)}\b", haystack):
                 return unit_id, state, official_name, True
         unit_id, state, official_name = DEFAULT_PROXY_IPEDS
         return unit_id, state, offer.name, False

@@ -212,9 +212,6 @@ def simulate_offer_sync(
 
         # In-school interest accrues on unsubsidized share of borrowed funds
         subsidized_cap = offer.subsidized_loan if not offer.is_international else 0.0
-        unsub_borrowed = max(0.0, borrowed_this_year - subsidized_cap)
-        years_remaining_in_school = 4 - yr + 0.5  # mid-year disbursement average
-        accrued_this_tranche = unsub_borrowed * (effective_apr / 100.0) * years_remaining_in_school
         # Track running interest incrementally per year for smooth chart progression
         cumulative_principal += borrowed_this_year
         annual_in_school_interest_increment = (

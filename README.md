@@ -47,16 +47,13 @@ Open **`http://localhost:3000`** (UI) · **`http://localhost:8000/docs`** (API S
 
 ## Key Capabilities
 
-1. **1-Click Demo Mode ("Launch Demo Profile")**
-   - Designed for immediate 2-minute evaluation — zero sign-up and zero API keys required.
-   - Loads high school senior **Maya Chen** (Computer Science, 3.92 GPA) with **3 contrasting university offers**:
-     - **Offer A — Apex University (Private US):** High sticker price ($64.8k tuition), large merit scholarship with GPA cliff, and **$22,000/yr in disguised loans** (including 9.08% Parent PLUS).
-     - **Offer B — Pacific State University (Public In-State):** Moderate tuition, lower living costs, low-APR federal loans, and strong resilience.
-     - **Offer C — Delft Technical University (EU International):** Low headline tuition ($10.4k), but exposes **+$24k+ in Hidden Costs** (visa/permits, mandatory EU insurance, 2x/yr flights, tuition inflation, and EUR/USD FX spread).
+1. **55-University Global Catalog & Minimalist Command Picker**
+   - Browse or keyboard-search (`↑`/`↓`, `Enter`, `Esc`) **55 top universities** across **USA (20)**, **Europe & UK (15)**, **China & Hong Kong (10)**, and **Canada & Asia-Pacific (10)**, or add any custom university offer.
+   - Instant personal profile setup and seamless **Light (Dust Grey)** ↔ **Dark (Charcoal + Crimson Violet)** theme switching.
 2. **Interactive Financial Flight Simulator & 10-Year ROI Engine**
    - 60fps real-time controls: Work-Study hours & hourly wage, Housing Mode (`Dorm` / `Shared Off-Campus` / `Living with Family`), Family Annual Contribution, External Scholarships, Loan APR, Repayment Term, Intended Major, and toggleable **Hidden Costs Layer**.
    - Precision `@number-flow/react` odometer counters (`JetBrains Mono`, `tabular-nums`) and an **Interactive 10-Year Timeline Scrubber** highlighting dynamic milestones (`Graduation`, `Debt-Free Date`, `Break-Even Point`, `+$50k Net Worth`, `+$100k Net Worth`).
-   - Clean **GradBuddy Plan API Integration Layer** (`backend/services/gradbuddy_client.py`) with automatic deterministic fallback when `GRADBUDDY_API_KEY` is unset.
+   - **Live Keyless GradBuddy Plan API Integration (`plan.gradbuddy.io`)** in `backend/services/gradbuddy_client.py`: matches real IPEDS colleges, runs GradBuddy's **HiGHS-WASM** optimization solver to measure repayment savings vs. minimum payments, and generates a **cryptographically signed share link** to continue inside GradBuddy — with zero API keys required and automatic offline fallback.
 3. **Compare 3+ Offers Side-by-Side**
    - Multi-offer 10-year Net Worth overlay chart, Free Aid vs. Hidden Costs vs. Graduation Debt breakdown, Resilience Scorecards, and automatic financial verdicts.
 4. **Award Letter X-Ray (AI Financial Aid Decoder)**
@@ -97,7 +94,7 @@ flowchart LR
         SimEngine --> GradBuddyAdapter["GradBuddy Plan API Adapter\n(Live API + Deterministic Model)"]
     end
 
-    GradBuddyAdapter -. "Optional GRADBUDDY_API_KEY" .-> GradBuddyAPI["GradBuddy Plan API"]
+    GradBuddyAdapter -- "Live Keyless HTTPS\n(plan.gradbuddy.io)" --> GradBuddyAPI["GradBuddy Plan API\n(HiGHS-WASM + Signed Share Links)"]
     XRaySvc -. "Optional GEMINI_API_KEY" .-> GeminiAPI["Google Gemini Vision API\n(google-genai)"]
 ```
 

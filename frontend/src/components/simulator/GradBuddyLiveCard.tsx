@@ -1,6 +1,6 @@
 "use client";
 
-import React, { useEffect, useState } from "react";
+import React, { useCallback, useEffect, useRef, useState } from "react";
 import { ExternalLink, RefreshCw, Sparkles } from "lucide-react";
 import { AnimatedNumber } from "@/components/ui/AnimatedNumber";
 import { SkeletonBlock } from "@/components/ui/SkeletonLoader";
@@ -17,34 +17,42 @@ interface GradBuddyLiveCardProps {
 export function GradBuddyLiveCard({ offer, params }: GradBuddyLiveCardProps) {
   const [plan, setPlan] = useState<GradBuddyPlanResult | null>(null);
   const [loading, setLoading] = useState(false);
+  const requestIdRef = useRef(0);
 
-  const fetchPlan = async () => {
+  const fetchPlan = useCallback(async () => {
+    const reqId = ++requestIdRef.current;
     setLoading(true);
     try {
       const res = await api.getGradBuddyPlan(offer, params);
-      setPlan(res);
+      if (reqId === requestIdRef.current) {
+        setPlan(res);
+      }
     } catch {
-      setPlan({
-        available: false,
-        engine: "highs-wasm",
-        version: "",
-        outcome_kind: "offline",
-        title: "",
-        lead: "",
-        details: [],
-        fixes: [],
-        total_borrowed: 0,
-        total_cost: 0,
-        minimum_total_cost: 0,
-        savings_vs_minimum: 0,
-        matched_college_name: offer.name,
-        exact_ipeds_match: false,
-        error: "Start backend on :8000 to sync live GradBuddy Plan API.",
-      });
+      if (reqId === requestIdRef.current) {
+        setPlan({
+          available: false,
+          engine: "highs-wasm",
+          version: "",
+          outcome_kind: "offline",
+          title: "",
+          lead: "",
+          details: [],
+          fixes: [],
+          total_borrowed: 0,
+          total_cost: 0,
+          minimum_total_cost: 0,
+          savings_vs_minimum: 0,
+          matched_college_name: offer.name,
+          exact_ipeds_match: false,
+          error: "Start backend on :8000 to sync live GradBuddy Plan API.",
+        });
+      }
     } finally {
-      setLoading(false);
+      if (reqId === requestIdRef.current) {
+        setLoading(false);
+      }
     }
-  };
+  }, [offer, params]);
 
   // Debounced live sync with plan.gradbuddy.io whenever offer or flight params settle
   useEffect(() => {
@@ -52,8 +60,8 @@ export function GradBuddyLiveCard({ offer, params }: GradBuddyLiveCardProps) {
       void fetchPlan();
     }, 550);
     return () => window.clearTimeout(timer);
-    // eslint-disable-next-line react-hooks/exhaustive-deps
   }, [
+    fetchPlan,
     offer.id,
     params.major,
     params.housing_mode,
@@ -65,6 +73,10 @@ export function GradBuddyLiveCard({ offer, params }: GradBuddyLiveCardProps) {
     params.repayment_term_years,
     params.extra_four_year_savings,
     params.hidden_costs.enabled,
+    params.hidden_costs.visa_fees,
+    params.hidden_costs.health_insurance,
+    params.hidden_costs.flights,
+    params.hidden_costs.tuition_inflation,
   ]);
 
   return (
