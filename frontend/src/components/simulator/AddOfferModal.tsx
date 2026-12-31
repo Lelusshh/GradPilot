@@ -278,15 +278,14 @@ export function AddOfferModal({ open, onClose, onSubmit }: AddOfferModalProps) {
             {/* Form Body */}
             <form onSubmit={(e) => void handleSubmit(e)} className="flex flex-1 flex-col overflow-hidden">
               <div className="flex-1 space-y-5 overflow-y-auto px-6 py-5">
-                {/* Popular University Autofill Dropdown */}
+                {/* Popular University Autofill Picker */}
                 <div className="space-y-2">
                   <div className="text-[11px] font-medium uppercase tracking-wider text-[var(--ink-secondary)]">
-                    Autofill from Popular Universities (USA · Europe · China)
+                    Autofill from University Catalog
                   </div>
                   <UniversityDropdown
                     fullWidth
-                    label={draft.name ? `Selected: ${draft.short_name || draft.name}` : "Choose a University (MIT, Stanford, ETH Zurich, Tsinghua...)"}
-                    actionHint="Fill"
+                    label={draft.name ? `Selected: ${draft.short_name || draft.name}` : "Choose from 55 universities..."}
                     onSelect={applyCatalogUniversity}
                   />
                 </div>

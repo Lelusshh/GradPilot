@@ -36,7 +36,7 @@ export function EmptyHero({
         </h1>
 
         <p className="mx-auto mt-4 max-w-xl text-sm leading-relaxed text-[var(--ink-secondary)] sm:text-base">
-          Choose a university from the USA, Europe, or China, personalize your student profile,
+          Pick from 55 top universities worldwide, personalize your student profile,
           audit financial aid letters for disguised loans, and stress-test your 10-year plan.
         </p>
 
@@ -45,6 +45,7 @@ export function EmptyHero({
             label="Pick University"
             align="center"
             onSelect={onSelectCatalogUniversity}
+            onCreateCustom={onOpenAddOffer}
             buttonClassName="w-full sm:w-auto px-5 py-3 text-sm border-[var(--crimson-border)] bg-[var(--crimson-fill)] text-[var(--on-crimson)] hover:bg-[var(--crimson-hover)] hover:text-[var(--on-crimson)] [&_svg]:text-[var(--on-crimson)]"
           />
 

@@ -128,6 +128,8 @@ export function SimulatorView({
             <UniversityDropdown
               label="Universities"
               align="right"
+              selectedOfferNames={offers.map((o) => o.name)}
+              onCreateCustom={onOpenAddOffer}
               onSelect={onAddCatalogUniversity}
             />
             <button
